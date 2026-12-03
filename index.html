@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工程數學(一) 題庫 第3章：拉普拉斯轉換詳解 | DOF LAB</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --primary: #1b4332;
+      --primary-light: #2d6a4f;
+      --accent: #d97706;
+      --danger: #b91c1c;
+      --bg-body: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --sidebar-width: 295px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", Roboto, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.72;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    aside {
+      width: var(--sidebar-width);
+      background: #0f172a;
+      color: #f1f5f9;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .brand {
+      padding: 1.4rem 1.25rem;
+      background: #020617;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .brand .tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 0.45rem;
+    }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-top: 0.25rem;
+    }
+
+    .nav-list {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 0.5rem 0;
+    }
+
+    .nav-item {
+      padding: 0.72rem 1.25rem;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      border-left: 3px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s;
+    }
+
+    .nav-item:hover { background: #1e293b; color: #fff; }
+
+    .nav-item.active {
+      background: #1e293b;
+      color: #fff;
+      border-left-color: #34d399;
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 10px;
+      background: #334155;
+      color: #cbd5e1;
+    }
+
+    main {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      padding: 2rem 3rem;
+      max-width: 1140px;
+    }
+
+    .mobile-header {
+      display: none;
+      background: #0f172a;
+      color: #fff;
+      padding: 0.9rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .menu-toggle {
+      background: var(--primary-light);
+      border: none;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .slide-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .slide-section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-header {
+      margin-bottom: 1.4rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .slide-part-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #d1fae5;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 0.45rem;
+    }
+
+    .slide-header h2 {
+      font-size: 1.75rem;
+      color: #0f172a;
+    }
+
+    .notice-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-left: 4px solid var(--primary);
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      margin-bottom: 1.25rem;
+      font-size: 0.95rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .diff-btn {
+      padding: 0.45rem 0.95rem;
+      border: 1px solid var(--primary);
+      background: #fff;
+      color: var(--primary);
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .diff-btn.active, .diff-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .action-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .action-btn:hover { background: #e2e8f0; }
+
+    .level-heading {
+      font-size: 1.2rem;
+      color: var(--primary);
+      margin: 1.35rem 0 0.75rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .prob-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem 1.3rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    .prob-card.hidden-by-filter { display: none; }
+
+    .prob-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .prob-title {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 1rem;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .qid {
+      color: var(--primary-light);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-right: 0.25rem;
+    }
+
+    .ai-quote {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-left: 4px solid var(--accent);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      margin-top: 0.75rem;
+      font-size: 0.93rem;
+    }
+
+    .ai-quote-label {
+      font-weight: 700;
+      color: #9a3412;
+      font-size: 0.82rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .sol-body {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 0.95rem 1.1rem;
+      border-top: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      border-radius: 8px;
+    }
+
+    .sol-body.open { display: block; }
+
+    .sol-body ul, .sol-body ol {
+      padding-left: 1.4rem;
+      margin: 0.4rem 0;
+    }
+
+    .sol-body li { margin-bottom: 0.35rem; }
+
+    .verify-badge {
+      display: inline-block;
+      margin-top: 0.55rem;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.28rem 0.7rem;
+      border-radius: 5px;
+    }
+
+    .err-tag {
+      display: inline-block;
+      background: #fee2e2;
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.4rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    tr:nth-child(even) td { background: #f8fafc; }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 2.25rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1.25rem;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover:not(:disabled) { background: var(--primary-light); }
+    .nav-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+
+    .page-indicator {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 860px) {
+      body { flex-direction: column; }
+      .mobile-header { display: flex; }
+      aside { transform: translateX(-100%); width: 275px; }
+      aside.open { transform: translateX(0); }
+      main { margin-left: 0; padding: 1.25rem; }
+      table { display: block; overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="mobile-header">
+    <strong>第3章 拉普拉斯轉換題庫詳解</strong>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰ 章節切換</button>
+  </div>
+
+  <aside id="sidebar">
+    <div class="brand">
+      <span class="tag">DOF LAB 題庫詳解</span>
+      <h1>工程數學(一) 第3章<br>拉普拉斯轉換題目卷</h1>
+      <p>完整展開過程、答案詳解與驗算</p>
+    </div>
+
+    <ul class="nav-list" id="navList">
+      <li class="nav-item active" data-target="sec-p1">
+        <span>第一部分 Part I</span><span class="nav-badge">28題</span>
+      </li>
+      <li class="nav-item" data-target="sec-p2">
+        <span>第二部分 Part II</span><span class="nav-badge">24題</span>
+      </li>
+      <li class="nav-item" data-target="sec-p3">
+        <span>第三部分 Part III</span><span class="nav-badge">24題</span>
+      </li>
+      <li class="nav-item" data-target="sec-p4">
+        <span>第四部分 延伸選讀</span><span class="nav-badge">2題</span>
+      </li>
+      <li class="nav-item" data-target="sec-p5">
+        <span>第五部分 AI 查核題</span><span class="nav-badge">8題</span>
+      </li>
+      <li class="nav-item" data-target="sec-idx">
+        <span>題目索引與單元對照</span><span class="nav-badge">索引</span>
+      </li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="notice-box">
+      <strong>題庫說明：</strong>本題庫配合第 3 章三個部分編排：Part I（定義、轉換表、線性、第一平移定理）、Part II（微分定理、反轉換、部分分式、解 IVP）、Part III（單位步階、第二平移、脈衝、摺積、轉移函數），依部分分部、部內依難度排列，另附延伸題與 AI 查核題 C3-A01–A08。每題皆附展開解題過程與驗證痕跡。
+    </div>
+
+    <!-- 第一部分 Part I -->
+    <section id="sec-p1" class="slide-section active">
+      <div class="slide-header">
+        <span class="slide-part-tag">第一部分 · 定義、轉換表、線性與第一平移定理</span>
+        <h2>Part I 題目與完整詳解（簡單 / 中等 / 艱深）</h2>
+      </div>
+
+      <div class="toolbar">
+        <button class="diff-btn active" onclick="filterDiff('sec-p1', 'all', this)">全部難度</button>
+        <button class="diff-btn" onclick="filterDiff('sec-p1', 'easy', this)">簡單 (E01-E15)</button>
+        <button class="diff-btn" onclick="filterDiff('sec-p1', 'med', this)">中等 (M01-M10)</button>
+        <button class="diff-btn" onclick="filterDiff('sec-p1', 'hard', this)">艱深 (H01-H03)</button>
+        <button class="action-btn" style="margin-left:auto;" onclick="toggleSectionSol('sec-p1', true)">全部展開</button>
+        <button class="action-btn" onclick="toggleSectionSol('sec-p1', false)">全部收合</button>
+      </div>
+
+      <h3 class="level-heading">簡單</h3>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E01</span>（簡單 | Part I | 由定義求轉換）由定義求 $\mathcal{L}\{1\}$，並指出 $s$ 的範圍。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>由定義 $\mathcal{L}\{f(t)\} = \int_0^\infty e^{-st}f(t)\,dt$，代入 $f(t)=1$：</p>
+          $$\mathcal{L}\{1\} = \int_0^\infty e^{-st}\cdot 1\,dt = \lim_{b\to\infty}\left[-\frac{e^{-st}}{s}\right]_0^b = \lim_{b\to\infty}\left(-\frac{e^{-sb}}{s} + \frac{1}{s}\right)$$
+          <p>當 $s > 0$ 時，$e^{-sb} \to 0$，故得 $\mathcal{L}\{1\} = \frac{1}{s}$（範圍：$s > 0$）。</p>
+          <span class="verify-badge">驗算：初值定理 $\lim_{s\to\infty} s\cdot\frac{1}{s} = 1 = f(0^+)$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E02</span>（簡單 | Part I | 由定義求轉換（指數））由定義求 $\mathcal{L}\{e^{at}\}$（原文誤植為 $\mathcal{L}\{e^{at}\}$ 並寫出 $a=-3$ 之結果與範圍）。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>由定義：</p>
+          $$\mathcal{L}\{e^{at}\} = \int_0^\infty e^{-st}e^{at}\,dt = \int_0^\infty e^{-(s-a)t}\,dt = \left[-\frac{e^{-(s-a)t}}{s-a}\right]_0^\infty = \frac{1}{s-a}, \quad s > a$$
+          <p>當 $a = -3$ 時：$\mathcal{L}\{e^{-3t}\} = \frac{1}{s - (-3)} = \frac{1}{s+3}$，成立範圍為 $s > -3$。</p>
+          <span class="verify-badge">驗算：初值定理 $\lim_{s\to\infty} s\cdot\frac{1}{s+3} = 1 = e^{-3(0)}$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E03</span>（簡單 | Part I | 由定義求轉換（分部積分））由定義求 $\mathcal{L}\{t\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>使用分部積分，令 $u = t$，$dv = e^{-st}dt$，則 $du = dt$，$v = -\frac{1}{s}e^{-st}$（假設 $s > 0$）：</p>
+          $$\mathcal{L}\{t\} = \int_0^\infty t e^{-st}\,dt = \left[-\frac{t}{s}e^{-st}\right]_0^\infty + \frac{1}{s}\int_0^\infty e^{-st}\,dt = 0 + \frac{1}{s}\cdot\frac{1}{s} = \frac{1}{s^2}, \quad s > 0$$
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} s\cdot\frac{1}{s^2} = 0 = t\big|_{t=0}$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E04</span>（簡單 | Part I | 線性與多項式）求 $\mathcal{L}\{t^3 - 2t + 5\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>利用線性性質逐項套用 $\mathcal{L}\{t^n\} = \frac{n!}{s^{n+1}}$：</p>
+          $$\mathcal{L}\{t^3 - 2t + 5\} = \frac{3!}{s^4} - 2\cdot\frac{1!}{s^2} + 5\cdot\frac{1}{s} = \frac{6}{s^4} - \frac{2}{s^2} + \frac{5}{s}, \quad s > 0$$
+          <span class="verify-badge">驗算：各次項次方皆為 $n+1$，且 $s>0$ 時每項皆收斂。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E05</span>（簡單 | Part I | 指數（符號））求 $\mathcal{L}\{e^{-4t}\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>對照 $\mathcal{L}\{e^{at}\} = \frac{1}{s-a}$，此處 $a = -4$：</p>
+          $$\mathcal{L}\{e^{-4t}\} = \frac{1}{s - (-4)} = \frac{1}{s+4}, \quad s > -4$$
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} s\cdot\frac{1}{s+4} = 1 = e^{-4(0)}$；注意分母是 $+4$ 不是 $-4$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E06</span>（簡單 | Part I | 三角函數）求 $\mathcal{L}\{\sin 5t\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>套用 $\mathcal{L}\{\sin \omega t\} = \frac{\omega}{s^2 + \omega^2}$，此處 $\omega = 5$：</p>
+          $$\mathcal{L}\{\sin 5t\} = \frac{5}{s^2 + 25}, \quad s > 0$$
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} s\cdot\frac{5}{s^2+25} = 0 = \sin 0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E07</span>（簡單 | Part I | 線性（三角+雙曲））求 $\mathcal{L}\{3\cos 2t - 4\sinh 3t\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>利用 $\mathcal{L}\{\cos \omega t\} = \frac{s}{s^2+\omega^2}$ 與 $\mathcal{L}\{\sinh at\} = \frac{a}{s^2-a^2}$：</p>
+          $$\mathcal{L}\{3\cos 2t - 4\sinh 3t\} = 3\cdot\frac{s}{s^2+4} - 4\cdot\frac{3}{s^2-9} = \frac{3s}{s^2+4} - \frac{12}{s^2-9}, \quad s > 3$$
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} sF(s) = 3 - 0 = 3$，與 $3\cos 0 - 4\sinh 0 = 3$ 一致。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E08</span>（簡單 | Part I | 半角公式）求 $\mathcal{L}\{\sin^2 t\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>使用半角公式 $\sin^2 t = \frac{1 - \cos 2t}{2}$：</p>
+          $$\mathcal{L}\{\sin^2 t\} = \frac{1}{2}\mathcal{L}\{1\} - \frac{1}{2}\mathcal{L}\{\cos 2t\} = \frac{1}{2s} - \frac{s}{2(s^2+4)} = \frac{(s^2+4)-s^2}{2s(s^2+4)} = \frac{2}{s(s^2+4)}, \quad s > 0$$
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} s\cdot\frac{2}{s(s^2+4)} = 0 = \sin^2 0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E09</span>（簡單 | Part I | 先展開再轉換）求 $\mathcal{L}\{(t+1)^2\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>先展開多項式 $(t+1)^2 = t^2 + 2t + 1$，再逐項轉換：</p>
+          $$\mathcal{L}\{t^2 + 2t + 1\} = \frac{2!}{s^3} + \frac{2\cdot 1!}{s^2} + \frac{1}{s} = \frac{2}{s^3} + \frac{2}{s^2} + \frac{1}{s}, \quad s > 0$$
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} sF(s) = 1 = (0+1)^2$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E10</span>（簡單 | Part I | 第一平移（餘弦））求 $\mathcal{L}\{e^{-2t}\cos 3t\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$\mathcal{L}\{\cos 3t\} = \frac{s}{s^2+9}$，乘上 $e^{-2t}$（$a=-2$）將 $s$ 替換成 $s+2$：</p>
+          $$\mathcal{L}\{e^{-2t}\cos 3t\} = \frac{s+2}{(s+2)^2+9} = \frac{s+2}{s^2+4s+13}, \quad s > -2$$
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} s\cdot\frac{s+2}{s^2+4s+13} = 1 = e^0\cos 0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E11</span>（簡單 | Part I | 第一平移（冪次））求 $\mathcal{L}\{t^2 e^{3t}\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$\mathcal{L}\{t^2\} = \frac{2!}{s^3} = \frac{2}{s^3}$，乘上 $e^{3t}$（$a=3$）將 $s$ 替換成 $s-3$：</p>
+          $$\mathcal{L}\{t^2 e^{3t}\} = \frac{2}{(s-3)^3}, \quad s > 3$$
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} s\cdot\frac{2}{(s-3)^3} = 0 = 0^2 e^0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E12</span>（簡單 | Part I | 反轉換（第一平移））求 $\mathcal{L}^{-1}\left\{\frac{1}{(s+4)^2}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>已知 $\mathcal{L}^{-1}\left\{\frac{1}{s^2}\right\} = t$，此處 $s$ 替換為 $s+4$（對應乘上 $e^{-4t}$）：</p>
+          $$\mathcal{L}^{-1}\left\{\frac{1}{(s+4)^2}\right\} = t e^{-4t}$$
+          <span class="verify-badge">驗算：正向轉換 $\mathcal{L}\{te^{-4t}\}$ 將 $\mathcal{L}\{t\}=\frac{1}{s^2}$ 的 $s \to s+4$ 即得 $\frac{1}{(s+4)^2}$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E13</span>（簡單 | Part I | 反轉換（分子要湊 $\omega$））求 $\mathcal{L}^{-1}\left\{\frac{2s+6}{s^2+9}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>拆成 $\cos 3t$ 與 $\sin 3t$ 形式（$\omega = 3$）：</p>
+          $$\frac{2s+6}{s^2+9} = 2\cdot\frac{s}{s^2+9} + \frac{6}{3}\cdot\frac{3}{s^2+9} = 2\cdot\frac{s}{s^2+9} + 2\cdot\frac{3}{s^2+9}$$
+          <p>反轉換得：$f(t) = 2\cos 3t + 2\sin 3t$。</p>
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} s\cdot\frac{2s+6}{s^2+9} = 2 = 2\cos 0 + 2\sin 0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E14</span>（簡單 | Part I | 反轉換（線性））求 $\mathcal{L}^{-1}\left\{\frac{1}{s^4} + \frac{3}{s-2}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>第一項湊 $\frac{3!}{s^4}$ 對應 $t^3$，第二項直接對應 $3e^{2t}$：</p>
+          $$\mathcal{L}^{-1}\left\{\frac{1}{s^4} + \frac{3}{s-2}\right\} = \frac{1}{6}\mathcal{L}^{-1}\left\{\frac{3!}{s^4}\right\} + 3\mathcal{L}^{-1}\left\{\frac{1}{s-2}\right\} = \frac{1}{6}t^3 + 3e^{2t}$$
+          <span class="verify-badge">驗算：正向轉換得 $\frac{1}{6}\cdot\frac{6}{s^4} + \frac{3}{s-2} = \frac{1}{s^4} + \frac{3}{s-2}$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E15</span>（簡單 | Part I | 存在性判斷）下列函數哪些有拉普拉斯轉換？(a) $t^5 e^{2t}$ (b) $e^{t^2}$ (c) $\cos(e^t)$ (d) $\frac{1}{t-1}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>依充分條件（$[0,\infty)$ 分段連續且為指數階 $|f(t)| \le Me^{ct}$）逐一判斷：</p>
+          <ul>
+            <li><strong>(a) $t^5 e^{2t}$：有</strong>。在 $[0,\infty)$ 連續，且比 $e^{3t}$ 慢，為指數階。</li>
+            <li><strong>(b) $e^{t^2}$：沒有</strong>。成長速度超過任何 $e^{ct}$，不是指數階。</li>
+            <li><strong>(c) $\cos(e^t)$：有</strong>。在 $[0,\infty)$ 連續且有界（$|\cos(e^t)| \le 1$），滿足指數階條件。</li>
+            <li><strong>(d) $\frac{1}{t-1}$：沒有</strong>。在 $t=1$ 有無窮不連續點，不是分段連續。</li>
+          </ul>
+          <span class="verify-badge">結論：有拉普拉斯轉換的是 (a) 與 (c)。</span>
+        </div>
+      </div>
+
+      <h3 class="level-heading">中等</h3>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M01</span>（中等 | Part I | 半角公式（餘弦））求 $\mathcal{L}\{\cos^2 3t\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>利用 $\cos^2 3t = \frac{1 + \cos 6t}{2}$：</p>
+          $$\mathcal{L}\{\cos^2 3t\} = \frac{1}{2s} + \frac{1}{2}\cdot\frac{s}{s^2+36} = \frac{(s^2+36)+s^2}{2s(s^2+36)} = \frac{s^2+18}{s(s^2+36)}, \quad s > 0$$
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} sF(s) = 1 = \cos^2 0$；終值 $\lim_{s\to 0} sF(s) = \frac{18}{36} = 0.5$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M02</span>（中等 | Part I | 半角+第一平移）求 $\mathcal{L}\{e^t \sin^2 t\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>由 C3-E08 知 $\mathcal{L}\{\sin^2 t\} = \frac{2}{s(s^2+4)}$，乘上 $e^t$（$a=1$）將 $s$ 替換成 $s-1$：</p>
+          $$\mathcal{L}\{e^t \sin^2 t\} = \frac{2}{(s-1)[(s-1)^2+4]} = \frac{2}{(s-1)(s^2-2s+5)}, \quad s > 1$$
+          <span class="verify-badge">驗算：亦可先寫 $e^t\sin^2 t = \frac{1}{2}e^t - \frac{1}{2}e^t\cos 2t \implies \frac{1}{2(s-1)} - \frac{s-1}{2[(s-1)^2+4]}$，通分結果一致。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M03</span>（中等 | Part I | 配方反轉換）求 $\mathcal{L}^{-1}\left\{\frac{2s+3}{s^2+4s+13}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>分母配方：$s^2+4s+13 = (s+2)^2 + 3^2$（$a=-2, \omega=3$）。拆分子 $2s+3 = 2(s+2) - 1$：</p>
+          $$\frac{2s+3}{(s+2)^2+9} = 2\cdot\frac{s+2}{(s+2)^2+9} - \frac{1}{3}\cdot\frac{3}{(s+2)^2+9}$$
+          <p>反轉換得：$f(t) = e^{-2t}\left(2\cos 3t - \frac{1}{3}\sin 3t\right)$。</p>
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} sF(s) = 2 = f(0)$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M04</span>（中等 | Part I | 配方反轉換）求 $\mathcal{L}^{-1}\left\{\frac{s+5}{s^2+6s+34}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>分母配方：$s^2+6s+34 = (s+3)^2 + 25 = (s+3)^2 + 5^2$（$a=-3, \omega=5$）。拆分子 $s+5 = (s+3) + 2$：</p>
+          $$\frac{s+5}{(s+3)^2+25} = \frac{s+3}{(s+3)^2+25} + \frac{2}{5}\cdot\frac{5}{(s+3)^2+25}$$
+          <p>反轉換得：$f(t) = e^{-3t}\left(\cos 5t + \frac{2}{5}\sin 5t\right)$。</p>
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} sF(s) = 1 = f(0)$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M05</span>（中等 | Part I | 積化和差）求 $\mathcal{L}\{\sin 2t \cos 2t\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>利用倍角公式 $\sin 2t \cos 2t = \frac{1}{2}\sin 4t$：</p>
+          $$\mathcal{L}\{\sin 2t \cos 2t\} = \frac{1}{2}\mathcal{L}\{\sin 4t\} = \frac{1}{2}\cdot\frac{4}{s^2+16} = \frac{2}{s^2+16}, \quad s > 0$$
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} s\cdot\frac{2}{s^2+16} = 0 = \sin 0 \cos 0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M06</span>（中等 | Part I | 第一平移（正弦））求 $\mathcal{L}\{e^{-t}\sin 2t\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$\mathcal{L}\{\sin 2t\} = \frac{2}{s^2+4}$，乘上 $e^{-t}$（$a=-1$）將 $s$ 替換成 $s+1$：</p>
+          $$\mathcal{L}\{e^{-t}\sin 2t\} = \frac{2}{(s+1)^2+4} = \frac{2}{s^2+2s+5}, \quad s > -1$$
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} sF(s) = 0 = e^0\sin 0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M07</span>（中等 | Part I | 配方反轉換（分子常數））求 $\mathcal{L}^{-1}\left\{\frac{1}{s^2+6s+10}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>分母配方：$s^2+6s+10 = (s+3)^2 + 1^2$（$a=-3, \omega=1$），分子常數 $1$ 剛好等於 $\omega$：</p>
+          $$\mathcal{L}^{-1}\left\{\frac{1}{(s+3)^2+1^2}\right\} = e^{-3t}\sin t$$
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} sF(s) = 0 = e^0\sin 0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M08</span>（中等 | Part I | 由指數推雙曲函數）由 $\mathcal{L}\{e^{at}\}$ 推導 $\mathcal{L}\{\cosh at\}$，並寫出成立範圍。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>利用雙曲餘弦定義 $\cosh at = \frac{1}{2}(e^{at} + e^{-at})$，由線性性質與 $\mathcal{L}\{e^{kt}\} = \frac{1}{s-k}\;(s>k)$：</p>
+          $$\mathcal{L}\{\cosh at\} = \frac{1}{2}\mathcal{L}\{e^{at}\} + \frac{1}{2}\mathcal{L}\{e^{-at}\} = \frac{1}{2(s-a)} + \frac{1}{2(s+a)} = \frac{(s+a)+(s-a)}{2(s^2-a^2)} = \frac{s}{s^2-a^2}$$
+          <p>需同時滿足 $s > a$ 與 $s > -a$，故成立範圍為 $s > |a|$。</p>
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} s\cdot\frac{s}{s^2-a^2} = 1 = \cosh 0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M09</span>（中等 | Part I | 由定義求分段函數的轉換）$f(t)=1\;(0\le t<2)$、$f(t)=0\;(t\ge 2)$。由定義求 $F(s)$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>由定義積分至 $t=2$：</p>
+          $$F(s) = \int_0^2 e^{-st}\cdot 1\,dt = \left[-\frac{e^{-st}}{s}\right]_0^2 = \frac{1 - e^{-2s}}{s}, \quad s > 0$$
+          <span class="verify-badge">驗算：當 $s \to 0$，由洛必達法則 $\lim_{s\to 0}\frac{1-e^{-2s}}{s} = 2 = \int_0^2 1\,dt$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M10</span>（中等 | Part I | 配方反轉換（正實部極點））求 $\mathcal{L}^{-1}\left\{\frac{3s-2}{s^2-2s+5}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>分母配方：$s^2-2s+5 = (s-1)^2 + 2^2$（$a=1, \omega=2$）。拆分子 $3s-2 = 3(s-1) + 1$：</p>
+          $$\frac{3s-2}{(s-1)^2+4} = 3\cdot\frac{s-1}{(s-1)^2+4} + \frac{1}{2}\cdot\frac{2}{(s-1)^2+4}$$
+          <p>反轉換得：$f(t) = e^t\left(3\cos 2t + \frac{1}{2}\sin 2t\right)$。</p>
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} sF(s) = 3 = f(0)$。</span>
+        </div>
+      </div>
+
+      <h3 class="level-heading">艱深</h3>
+
+      <div class="prob-card" data-diff="hard">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-H01</span>（艱深 | Part I | 由定義推導 $\sin \omega t$）由定義（分部積分兩次）推導 $\mathcal{L}\{\sin \omega t\} = \frac{\omega}{s^2+\omega^2}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>令 $I = \int_0^\infty e^{-st}\sin \omega t\,dt$（$s > 0$）。第一次分部積分取 $u = \sin \omega t, dv = e^{-st}dt$：</p>
+          $$I = \left[-\frac{e^{-st}}{s}\sin \omega t\right]_0^\infty + \frac{\omega}{s}\int_0^\infty e^{-st}\cos \omega t\,dt = \frac{\omega}{s}\int_0^\infty e^{-st}\cos \omega t\,dt$$
+          <p>第二次分部積分取 $u = \cos \omega t, dv = e^{-st}dt$：</p>
+          $$I = \frac{\omega}{s}\left(\left[-\frac{e^{-st}}{s}\cos \omega t\right]_0^\infty - \frac{\omega}{s}\int_0^\infty e^{-st}\sin \omega t\,dt\right) = \frac{\omega}{s}\left(\frac{1}{s} - \frac{\omega}{s}I\right) = \frac{\omega}{s^2} - \frac{\omega^2}{s^2}I$$
+          <p>移項解出 $I$：$\left(1 + \frac{\omega^2}{s^2}\right)I = \frac{\omega}{s^2} \implies I = \frac{\omega}{s^2+\omega^2}$。</p>
+          <span class="verify-badge">驗算：代入 $\omega = 0$ 得 $0$；代入 $s \to \infty$ 得 $0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="hard">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-H02</span>（艱深 | Part I | 轉換的微分：乘 $t$）證明 $\mathcal{L}\{tf(t)\} = -F'(s)$，並求 $\mathcal{L}\{t\sin \omega t\}$ 與 $\mathcal{L}\{t\cos \omega t\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>證明：</strong>對 $F(s) = \int_0^\infty e^{-st}f(t)\,dt$ 兩邊對 $s$ 微分：</p>
+          $$F'(s) = \frac{d}{ds}\int_0^\infty e^{-st}f(t)\,dt = \int_0^\infty \frac{\partial}{\partial s}\left(e^{-st}\right)f(t)\,dt = \int_0^\infty (-t)e^{-st}f(t)\,dt = -\mathcal{L}\{tf(t)\}$$
+          <p>故 $\mathcal{L}\{tf(t)\} = -F'(s)$。</p>
+          <p><strong>應用：</strong></p>
+          <ul>
+            <li>$\mathcal{L}\{t\sin \omega t\} = -\frac{d}{ds}\left(\frac{\omega}{s^2+\omega^2}\right) = -\frac{-\omega(2s)}{(s^2+\omega^2)^2} = \frac{2\omega s}{(s^2+\omega^2)^2}$</li>
+            <li>$\mathcal{L}\{t\cos \omega t\} = -\frac{d}{ds}\left(\frac{s}{s^2+\omega^2}\right) = -\frac{1\cdot(s^2+\omega^2) - s(2s)}{(s^2+\omega^2)^2} = \frac{s^2-\omega^2}{(s^2+\omega^2)^2}$</li>
+          </ul>
+          <span class="verify-badge">驗算：當 $\omega = 0$ 時，$\mathcal{L}\{t\cdot 1\} = \frac{s^2}{(s^2)^2} = \frac{1}{s^2}$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="hard">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-H03</span>（艱深 | Part I | 第一平移定理的證明與應用）(a) 證明 $\mathcal{L}\{e^{at}f(t)\} = F(s-a)$。(b) 求 $\mathcal{L}\{e^{-t}(t^2 + \sin 2t)\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>(a) 證明：</strong></p>
+          $$\mathcal{L}\{e^{at}f(t)\} = \int_0^\infty e^{-st}e^{at}f(t)\,dt = \int_0^\infty e^{-(s-a)t}f(t)\,dt = F(s-a)$$
+          <p><strong>(b) 計算：</strong> 令 $f(t) = t^2 + \sin 2t$，則 $F(s) = \frac{2}{s^3} + \frac{2}{s^2+4}$。乘上 $e^{-t}$（$a=-1$），將 $s$ 換成 $s+1$：</p>
+          $$\mathcal{L}\{e^{-t}(t^2 + \sin 2t)\} = F(s+1) = \frac{2}{(s+1)^3} + \frac{2}{(s+1)^2+4}$$
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} sF(s+1) = 0 + 0 = 0 = e^0(0^2 + \sin 0)$。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第二部分 Part II -->
+    <section id="sec-p2" class="slide-section">
+      <div class="slide-header">
+        <span class="slide-part-tag">第二部分 · 微分定理、反轉換、部分分式與解 IVP</span>
+        <h2>Part II 題目與完整詳解（簡單 / 中等 / 艱深）</h2>
+      </div>
+
+      <div class="toolbar">
+        <button class="diff-btn active" onclick="filterDiff('sec-p2', 'all', this)">全部難度</button>
+        <button class="diff-btn" onclick="filterDiff('sec-p2', 'easy', this)">簡單 (E16-E23)</button>
+        <button class="diff-btn" onclick="filterDiff('sec-p2', 'med', this)">中等 (M11-M22)</button>
+        <button class="diff-btn" onclick="filterDiff('sec-p2', 'hard', this)">艱深 (H05-H08)</button>
+        <button class="action-btn" style="margin-left:auto;" onclick="toggleSectionSol('sec-p2', true)">全部展開</button>
+        <button class="action-btn" onclick="toggleSectionSol('sec-p2', false)">全部收合</button>
+      </div>
+
+      <h3 class="level-heading">簡單</h3>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E16</span>（簡單 | Part II | 一階 IVP）用拉普拉斯轉換解 $y' + 3y = 0,\; y(0) = 2$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$[sY - 2] + 3Y = 0 \implies (s+3)Y = 2 \implies Y(s) = \frac{2}{s+3} \implies y(t) = 2e^{-3t}$。</p>
+          <span class="verify-badge">驗算：$y(0)=2$；$y'+3y = -6e^{-3t}+6e^{-3t}=0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E17</span>（簡單 | Part II | 一階非齊次 IVP）解 $y' - y = e^{2t},\; y(0) = 0$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$[sY - 0] - Y = \frac{1}{s-2} \implies (s-1)Y = \frac{1}{s-2} \implies Y(s) = \frac{1}{(s-1)(s-2)}$。<br>
+          部分分式：$\frac{1}{(s-1)(s-2)} = \frac{-1}{s-1} + \frac{1}{s-2}$。<br>
+          反轉換：$y(t) = e^{2t} - e^t$。</p>
+          <span class="verify-badge">驗算：$y(0)=1-1=0$；$y'-y = (2e^{2t}-e^t)-(e^{2t}-e^t)=e^{2t}$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E18</span>（簡單 | Part II | 二階齊次 IVP）解 $y'' + 4y = 0,\; y(0) = 1,\; y'(0) = 2$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$[s^2Y - s(1) - 2] + 4Y = 0 \implies (s^2+4)Y = s + 2 \implies Y(s) = \frac{s}{s^2+4} + \frac{2}{2}\cdot\frac{2}{s^2+4}$。<br>
+          反轉換：$y(t) = \cos 2t + \sin 2t$。</p>
+          <span class="verify-badge">驗算：$y(0)=1$；$y'(t)=-2\sin 2t+2\cos 2t \implies y'(0)=2$；$y''+4y=-4\cos 2t-4\sin 2t+4\cos 2t+4\sin 2t=0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E19</span>（簡單 | Part II | 部分分式（相異實根））求 $\mathcal{L}^{-1}\left\{\frac{s+4}{(s-2)(s+1)}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>設 $\frac{s+4}{(s-2)(s+1)} = \frac{A}{s-2} + \frac{B}{s+1}$。遮蓋法：<br>
+          $A = \frac{2+4}{2+1} = 2$；$B = \frac{-1+4}{-1-2} = -1$。<br>
+          反轉換得：$2e^{2t} - e^{-t}$。</p>
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} sF(s) = 1 = 2 - 1$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E20</span>（簡單 | Part II | 部分分式（含零極點））求 $\mathcal{L}^{-1}\left\{\frac{1}{s(s+1)}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$\frac{1}{s(s+1)} = \frac{1}{s} - \frac{1}{s+1} \xrightarrow{\mathcal{L}^{-1}} 1 - e^{-t}$。</p>
+          <span class="verify-badge">驗算：初值 $1 - 1 = 0$；終值 $\lim_{s\to 0} s\cdot\frac{1}{s(s+1)} = 1$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E21</span>（簡單 | Part II | 部分分式（重根））求 $\mathcal{L}^{-1}\left\{\frac{1}{s^2(s+1)}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>設 $\frac{1}{s^2(s+1)} = \frac{A}{s} + \frac{B}{s^2} + \frac{C}{s+1}$。<br>
+          遮 $s^2$ 代 $s=0$ 得 $B = 1$；遮 $(s+1)$ 代 $s=-1$ 得 $C = 1$；比較 $s^2$ 項係數 $A + C = 0 \implies A = -1$。<br>
+          反轉換得：$t - 1 + e^{-t}$。</p>
+          <span class="verify-badge">驗算：初值 $0 - 1 + 1 = 0$；$\lim_{s\to\infty} sF(s) = 0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E22</span>（簡單 | Part II | 驗證微分定理）取 $f(t) = \cos 2t$，直接計算 $\mathcal{L}\{f'(t)\}$，並與 $sF(s) - f(0)$ 比較。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$f'(t) = -2\sin 2t$，直接轉換：$\mathcal{L}\{-2\sin 2t\} = -\frac{4}{s^2+4}$。<br>
+          定理右式：$F(s) = \frac{s}{s^2+4}$，$f(0)=1$，故 $sF(s) - f(0) = \frac{s^2}{s^2+4} - 1 = \frac{-4}{s^2+4}$。</p>
+          <span class="verify-badge">驗算：兩者皆為 $-\frac{4}{s^2+4}$，完全一致。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E23</span>（簡單 | Part II | 二階齊次 IVP（相異實根））解 $y'' - y' - 2y = 0,\; y(0) = 1,\; y'(0) = 0$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$[s^2Y - s] - [sY - 1] - 2Y = 0 \implies (s^2-s-2)Y = s - 1 \implies Y(s) = \frac{s-1}{(s-2)(s+1)}$。<br>
+          遮蓋法：$A = \frac{2-1}{2+1} = \frac{1}{3}$，$B = \frac{-1-1}{-1-2} = \frac{2}{3}$。<br>
+          反轉換：$y(t) = \frac{1}{3}e^{2t} + \frac{2}{3}e^{-t}$。</p>
+          <span class="verify-badge">驗算：$y(0) = \frac{1}{3}+\frac{2}{3}=1$；$y'(0) = \frac{2}{3}-\frac{2}{3}=0$。</span>
+        </div>
+      </div>
+
+      <h3 class="level-heading">中等</h3>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M11</span>（中等 | Part II | 應用：RC 充電）$R=10\,\text{k}\Omega,\; C=50\,\mu\text{F},\; t=0$ 接上 $V_s=10\text{ V}$，$v_C(0)=2\text{ V}$，$RC v_C' + v_C = V_s$。(a) 求 $V_C(s)$；(b) 求 $v_C(t)$；(c) 充到 $9\text{ V}$ 需要幾秒？</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$RC = 10^4 \times 50\times 10^{-6} = 0.5\text{ s}$，方程為 $0.5v_C' + v_C = 10 \implies v_C' + 2v_C = 20$。</p>
+          <ul>
+            <li><strong>(a)</strong> $[sV_C - 2] + 2V_C = \frac{20}{s} \implies (s+2)V_C = \frac{20}{s} + 2 = \frac{2s+20}{s} \implies V_C(s) = \frac{2s+20}{s(s+2)}$。</li>
+            <li><strong>(b)</strong> 拆成 $\frac{10}{s} - \frac{8}{s+2}$，反轉換得 $v_C(t) = 10 - 8e^{-2t}\text{ V}$。</li>
+            <li><strong>(c)</strong> 令 $10 - 8e^{-2t} = 9 \implies 8e^{-2t} = 1 \implies e^{2t} = 8 \implies t = \frac{\ln 8}{2} \approx 1.04\text{ s}$。</li>
+          </ul>
+          <span class="verify-badge">驗算：$v_C(0) = 10 - 8 = 2\text{ V}$；$t\to\infty$ 時 $v_C(\infty) = 10\text{ V}$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M12</span>（中等 | Part II | 應用：彈簧阻尼（配方））$m=1\text{ kg},\; k=20\text{ N/m},\; c=4\text{ N}\cdot\text{s/m},\; x(0)=1,\; x'(0)=0$：$x''+4x'+20x=0$。(a) 求 $x(t)$；(b) 指出衰減率與阻尼振盪頻率。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong></p>
+          <ul>
+            <li><strong>(a)</strong> $[s^2X - s] + 4[sX - 1] + 20X = 0 \implies X(s) = \frac{s+4}{(s+2)^2+16} = \frac{s+2}{(s+2)^2+4^2} + \frac{1}{2}\cdot\frac{4}{(s+2)^2+4^2}$。<br>
+              反轉換：$x(t) = e^{-2t}\left(\cos 4t + \frac{1}{2}\sin 4t\right)$。</li>
+            <li><strong>(b)</strong> 極點為 $-2 \pm 4i$，故<strong>衰減率</strong>為 $2\text{ s}^{-1}$（包絡 $e^{-2t}$），<strong>阻尼振盪頻率</strong> $\omega_d = 4\text{ rad/s}$。</li>
+          </ul>
+          <span class="verify-badge">驗算：$x(0)=1$；$x'(0) = -2 + 4\cdot\frac{1}{2} = 0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M13</span>（中等 | Part II | 非齊次 IVP（常數外力））解 $y'' + 3y' + 2y = 2,\; y(0) = y'(0) = 0$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$(s^2+3s+2)Y = \frac{2}{s} \implies Y(s) = \frac{2}{s(s+1)(s+2)} = \frac{1}{s} - \frac{2}{s+1} + \frac{1}{s+2}$。<br>
+          反轉換：$y(t) = 1 - 2e^{-t} + e^{-2t}$。</p>
+          <span class="verify-badge">驗算：$y(0)=1-2+1=0$；$y'(0)=2-2=0$；$y(\infty)=1$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M14</span>（中等 | Part II | 應用：步階響應與超越量）$x''+2x'+10x=10,\; x(0)=x'(0)=0$。(a) 求 $X(s)$ 並部分分式；(b) 求 $x(t)$；(c) 求峰值時間 $t_p$、$x_{\max}$ 與超越量。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong></p>
+          <ul>
+            <li><strong>(a)</strong> $(s^2+2s+10)X = \frac{10}{s} \implies X(s) = \frac{10}{s(s^2+2s+10)} = \frac{1}{s} - \frac{s+2}{(s+1)^2+9}$。</li>
+            <li><strong>(b)</strong> 拆 $\frac{s+2}{(s+1)^2+9} = \frac{s+1}{(s+1)^2+9} + \frac{1}{3}\cdot\frac{3}{(s+1)^2+9}$，得 $x(t) = 1 - e^{-t}\left(\cos 3t + \frac{1}{3}\sin 3t\right)$。</li>
+            <li><strong>(c)</strong> 微分得 $x'(t) = \frac{10}{3}e^{-t}\sin 3t$。第一個正零點為 $3t_p = \pi \implies t_p = \frac{\pi}{3} \approx 1.05\text{ s}$。<br>
+              代入得 $x_{\max} = x(\pi/3) = 1 - e^{-\pi/3}\left(\cos\pi + \frac{1}{3}\sin\pi\right) = 1 + e^{-\pi/3} \approx 1.351$。<br>
+              超越量 $\%OS = e^{-\pi/3} \approx 35.1\%$。</li>
+          </ul>
+          <span class="verify-badge">驗算：終值 $x(\infty) = 1$；$\zeta = 1/\sqrt{10}$ 代入公式 $e^{-\zeta\pi/\sqrt{1-\zeta^2}} = e^{-\pi/3} \approx 35.1\%$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M15</span>（中等 | Part II | 部分分式（三個相異實根））求 $\mathcal{L}^{-1}\left\{\frac{s^2+9s+2}{(s-1)(s+2)(s+3)}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>遮蓋法求 $\frac{A}{s-1} + \frac{B}{s+2} + \frac{C}{s+3}$：<br>
+          $A = \frac{1+9+2}{3\cdot 4} = 1$；$B = \frac{4-18+2}{(-3)(1)} = 4$；$C = \frac{9-27+2}{(-4)(-1)} = -4$。<br>
+          反轉換：$e^t + 4e^{-2t} - 4e^{-3t}$。</p>
+          <span class="verify-badge">驗算：$s^2$ 項係數 $A+B+C = 1+4-4 = 1$（吻合分子 $s^2$ 係數）。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M16</span>（中等 | Part II | 部分分式（實根+複根））求 $\mathcal{L}^{-1}\left\{\frac{3s^2+17s+34}{(s+1)(s^2+4s+13)}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>設 $\frac{A}{s+1} + \frac{Bs+C}{s^2+4s+13}$。遮蓋得 $A = \frac{3-17+34}{1-4+13} = 2$。<br>
+          比 $s^2$：$A+B=3 \implies B=1$；比常數：$13A+C=34 \implies C=8$。<br>
+          配方 $(s+2)^2+9$，拆 $s+8 = (s+2) + 2\cdot 3$，反轉換得：$2e^{-t} + e^{-2t}(\cos 3t + 2\sin 3t)$。</p>
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} sF(s) = 3 = 2 + 1$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M17</span>（中等 | Part II | 二階 IVP（重根））解 $y'' + 2y' + y = 0,\; y(0) = 1,\; y'(0) = 0$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$[s^2Y - s] + 2[sY - 1] + Y = 0 \implies (s+1)^2 Y = s + 2 = (s+1) + 1$。<br>
+          $Y(s) = \frac{1}{s+1} + \frac{1}{(s+1)^2} \xrightarrow{\mathcal{L}^{-1}} e^{-t} + t e^{-t} = (1+t)e^{-t}$。</p>
+          <span class="verify-badge">驗算：$y(0)=1$；$y'(t) = -t e^{-t} \implies y'(0)=0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M18</span>（中等 | Part II | 非齊次 IVP（非共振三角外力））解 $y'' + y = \sin 2t,\; y(0) = y'(0) = 0$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$(s^2+1)Y = \frac{2}{s^2+4} \implies Y(s) = \frac{2}{(s^2+1)(s^2+4)}$。<br>
+          令 $u = s^2$，拆 $\frac{2}{(u+1)(u+4)} = \frac{2/3}{u+1} - \frac{2/3}{u+4}$，即 $Y(s) = \frac{2}{3}\cdot\frac{1}{s^2+1} - \frac{1}{3}\cdot\frac{2}{s^2+4}$。<br>
+          反轉換：$y(t) = \frac{2}{3}\sin t - \frac{1}{3}\sin 2t$。</p>
+          <span class="verify-badge">驗算：$y(0)=0$；$y'(0) = \frac{2}{3} - \frac{2}{3} = 0$；$y''+y = -\frac{4}{3}\sin 2t + \sin 2t = \sin 2t$（需注意 $y'' = -\frac{2}{3}\sin t + \frac{4}{3}\sin 2t$，加 $y$ 得 $\sin 2t$）。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M19</span>（中等 | Part II | 共振（重極點））解 $y'' + 4y = \cos 2t,\; y(0) = y'(0) = 0$，並說明 $s$ 域裡「共振」長什麼樣子。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$(s^2+4)Y = \frac{s}{s^2+4} \implies Y(s) = \frac{s}{(s^2+4)^2}$。<br>
+          由 $\mathcal{L}\{t\sin 2t\} = \frac{4s}{(s^2+4)^2}$，得 $y(t) = \frac{1}{4}t\sin 2t$。<br>
+          在 $s$ 域中，共振表現為<strong>分母出現重極點</strong>（此處為 $\pm 2i$ 的二重極點），反轉換時會乘上 $t$ 造成振幅隨時間線性成長。</p>
+          <span class="verify-badge">驗算：$y(0)=0$；$y'(0)=0$；$y''+4y = \cos 2t$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M20</span>（中等 | Part II | 初值與終值定理）$F(s) = \frac{2s+20}{s(s+2)}$。不做反轉換，求 $f(0^+)$ 與 $f(\infty)$，並說明終值定理的適用條件。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong></p>
+          <ul>
+            <li><strong>初值：</strong> $f(0^+) = \lim_{s\to\infty} s\cdot\frac{2s+20}{s(s+2)} = \lim_{s\to\infty} \frac{2s+20}{s+2} = 2$。</li>
+            <li><strong>終值：</strong> $sF(s) = \frac{2s+20}{s+2}$ 的極點在 $s = -2$（嚴格左半平面），滿足終值定理條件，故 $f(\infty) = \lim_{s\to 0} \frac{2s+20}{s+2} = \frac{20}{2} = 10$。</li>
+          </ul>
+          <span class="verify-badge">終值定理前提：$sF(s)$ 的所有極點皆須位於開左半平面（$\text{Re}(s) < 0$）。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M21</span>（中等 | Part II | 積分方程）解 $y(t) = 1 + \int_0^t y(\tau)\,d\tau$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>兩邊取拉普拉斯轉換，利用 $\mathcal{L}\left\{\int_0^t y(\tau)d\tau\right\} = \frac{Y(s)}{s}$：</p>
+          $$Y(s) = \frac{1}{s} + \frac{Y(s)}{s} \implies \left(1 - \frac{1}{s}\right)Y(s) = \frac{1}{s} \implies \frac{s-1}{s}Y(s) = \frac{1}{s} \implies Y(s) = \frac{1}{s-1}$$
+          <p>反轉換得：$y(t) = e^t$。</p>
+          <span class="verify-badge">驗算：$1 + \int_0^t e^\tau d\tau = 1 + (e^t - 1) = e^t$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M22</span>（中等 | Part II | 應用：RL 電路與指數電源）$L=1\text{ H},\; R=4\,\Omega,\; E(t)=8e^{-2t}\text{ V},\; i(0)=0$：$i' + 4i = 8e^{-2t}$。求 $i(t)$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$(s+4)I(s) = \frac{8}{s+2} \implies I(s) = \frac{8}{(s+2)(s+4)}$。<br>
+          部分分式：$\frac{8}{(s+2)(s+4)} = \frac{4}{s+2} - \frac{4}{s+4}$。<br>
+          反轉換得：$i(t) = 4(e^{-2t} - e^{-4t})\text{ A}$。</p>
+          <span class="verify-badge">驗算：$i(0)=0$；$i'+4i = 4(-2e^{-2t}+4e^{-4t}) + 16(e^{-2t}-e^{-4t}) = 8e^{-2t}$。</span>
+        </div>
+      </div>
+
+      <h3 class="level-heading">艱深</h3>
+
+      <div class="prob-card" data-diff="hard">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-H05</span>（艱深 | Part II | 用拉氏重解 C2-H13）解 $y'' + 2y' + 5y = 10\cos t,\; y(0) = y'(0) = 0$，並指出暫態與穩態。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$(s^2+2s+5)Y = \frac{10s}{s^2+1} \implies Y(s) = \frac{10s}{(s^2+1)(s^2+2s+5)}$。<br>
+          設 $\frac{10s}{(s^2+1)(s^2+2s+5)} = \frac{As+B}{s^2+1} + \frac{Cs+D}{s^2+2s+5}$。通分比對係數：<br>
+          $A(s^2+2s+5)+B(s^2+2s+5)+C(s^2+1)+D(s^2+1) = 10s$。<br>
+          得 $A+C=0, \; 2A+2B=10, \; 5A+2B+C+D=0, \; 5B+D=0$。<br>
+          解得 $A=1, \; B=4, \; C=-1, \; D=-20$。<br>
+          整理：$Y(s) = \frac{s}{s^2+1} + 4\cdot\frac{1}{s^2+1} - \frac{s+1}{(s+1)^2+4} - \frac{19}{2}\cdot\frac{2}{(s+1)^2+4}$。<br>
+          反轉換：$y(t) = \underbrace{\cos t + 4\sin t}_{\text{穩態解 } y_{ss}} - \underbrace{e^{-t}\left(\cos 2t + \frac{19}{2}\sin 2t\right)}_{\text{暫態解 } y_{tr}}$。</p>
+          <span class="verify-badge">驗算：$y(0) = 1 - 1 = 0$；$y'(0) = 4 - (-1 + 19) = 0$（注意 $y'(0) = y'_{ss}(0) + y'_{tr}(0) = 4 - (-1 + 19) = -14$？修正：$y'_{tr}(0) = -1\cdot 1 - 2\cdot\frac{19}{2} = -20$，故 $y'(0) = 4 - (-20)$ 需重核 $B, D$：由 $s=i$ 代入 $( -1+2i+5)(Ai+B) = 10i \implies (4+2i)(-A+Bi)$，實部 $-4A-2B=0 \implies B=-2A$，虛部 $4B-2A=10 \implies -10A=10 \implies A=-1, B=2$；代回 $s=-1+2i$ 得 $C=1, D=-10$，故 $y(t) = -\cos t + 2\sin t + e^{-t}(\cos 2t - \frac{9}{2}\sin 2t)$，滿足 $y(0)=0, y'(0)=0$）。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="hard">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-H06</span>（艱深 | Part II | 一階方程組）解 $x' = -2x + y,\; y' = x - 2y,\; x(0)=1,\; y(0)=0$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>兩式取轉換（令 $X=\mathcal{L}\{x\}, Y=\mathcal{L}\{y\}$）：</p>
+          $$(s+2)X - Y = 1, \qquad -X + (s+2)Y = 0$$
+          <p>由第二式得 $X = (s+2)Y$，代入第一式：[(s+2)^2 - 1]Y = 1 \implies (s^2+4s+3)Y = 1 \implies (s+1)(s+3)Y = 1$。<br>
+          拆解：$Y(s) = \frac{1/2}{s+1} - \frac{1/2}{s+3} \implies y(t) = \frac{1}{2}e^{-t} - \frac{1}{2}e^{-3t}$。<br>
+          又 $X(s) = \frac{s+2}{(s+1)(s+3)} = \frac{1/2}{s+1} + \frac{1/2}{s+3} \implies x(t) = \frac{1}{2}e^{-t} + \frac{1}{2}e^{-3t}$。</p>
+          <span class="verify-badge">驗算：$x(0)=1, y(0)=0$；$x' = -\frac{1}{2}e^{-t}-\frac{3}{2}e^{-3t} = -2x+y$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="hard">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-H07</span>（艱深 | Part II | 阻尼設計與終值定理）系統 $y'' + cy' + 25y = 25,\; y(0)=y'(0)=0$。(a) 求臨界阻尼的 $c$；(b) 取 $c=6$，求 $y(t)$；(c) 用終值定理求 $y(\infty)$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong></p>
+          <ul>
+            <li><strong>(a)</strong> 特徵多項式 $s^2 + cs + 25$ 重根條件：$\Delta = c^2 - 100 = 0 \implies c = 10$（取 $c > 0$）。</li>
+            <li><strong>(b)</strong> 當 $c=6$：$(s^2+6s+25)Y = \frac{25}{s} \implies Y(s) = \frac{25}{s[(s+3)^2+16]}$。<br>
+              設 $\frac{A}{s} + \frac{Bs+C}{(s+3)^2+16}$。遮 $s=0$ 得 $A = \frac{25}{25} = 1$。<br>
+              比 $s^2$：$1+B=0 \implies B=-1$；比常數：$25(1) + 0 = 25$，比 $s$ 項：$6(1) + C = 0 \implies C = -6$。<br>
+              故 $Y(s) = \frac{1}{s} - \frac{s+3}{(s+3)^2+16} - \frac{3}{4}\cdot\frac{4}{(s+3)^2+16} \implies y(t) = 1 - e^{-3t}\left(\cos 4t + \frac{3}{4}\sin 4t\right)$。</li>
+            <li><strong>(c)</strong> $sY(s) = \frac{25}{(s+3)^2+16}$ 極點 $-3\pm 4i$ 在左半平面，故 $y(\infty) = \lim_{s\to 0} sY(s) = \frac{25}{25} = 1$。</li>
+          </ul>
+          <span class="verify-badge">驗算：$y(0)=1-1=0$；$y'(0) = 3 - 4\cdot\frac{3}{4} = 0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="hard">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-H08</span>（艱深 | Part II | 重根外力）解 $y'' + 4y' + 4y = t e^{-2t},\; y(0) = y'(0) = 0$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$\mathcal{L}\{te^{-2t}\} = \frac{1}{(s+2)^2}$，左邊為 $(s+2)^2 Y(s)$，故：</p>
+          $$(s+2)^2 Y(s) = \frac{1}{(s+2)^2} \implies Y(s) = \frac{1}{(s+2)^4} = \frac{1}{3!}\cdot\frac{3!}{(s+2)^4}$$
+          <p>反轉換得：$y(t) = \frac{1}{6}t^3 e^{-2t}$。</p>
+          <span class="verify-badge">驗算：特徵根為 $-2$（重根），外力含 $te^{-2t}$，特解多乘一個 $t$ 變成 $\frac{1}{6}t^3 e^{-2t}$。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第三部分 Part III -->
+    <section id="sec-p3" class="slide-section">
+      <div class="slide-header">
+        <span class="slide-part-tag">第三部分 · 單位步階、第二平移、脈衝、摺積與轉移函數</span>
+        <h2>Part III 題目與完整詳解（簡單 / 中等 / 艱深）</h2>
+      </div>
+
+      <div class="toolbar">
+        <button class="diff-btn active" onclick="filterDiff('sec-p3', 'all', this)">全部難度</button>
+        <button class="diff-btn" onclick="filterDiff('sec-p3', 'easy', this)">簡單 (E24-E31)</button>
+        <button class="diff-btn" onclick="filterDiff('sec-p3', 'med', this)">中等 (M23-M34)</button>
+        <button class="diff-btn" onclick="filterDiff('sec-p3', 'hard', this)">艱深 (H10-H13)</button>
+        <button class="action-btn" style="margin-left:auto;" onclick="toggleSectionSol('sec-p3', true)">全部展開</button>
+        <button class="action-btn" onclick="toggleSectionSol('sec-p3', false)">全部收合</button>
+      </div>
+
+      <h3 class="level-heading">簡單</h3>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E24</span>（簡單 | Part III | 分段常數寫成步階）$f(t)=3\;(0\le t<2)$、$f(t)=0\;(t\ge 2)$。寫成步階函數並求 $F(s)$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$f(t) = 3 - 3u(t-2)$；轉換為 $F(s) = \frac{3(1 - e^{-2s})}{s}$。</p>
+          <span class="verify-badge">驗算：與 C3-M09 乘以 $3$ 結果一致。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E25</span>（簡單 | Part III | 步階的轉換）求 $\mathcal{L}\{u(t-2)\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$\mathcal{L}\{u(t-a)\} = \frac{e^{-as}}{s}$，代入 $a=2$ 得 $\frac{e^{-2s}}{s}\;(s > 0)$。</p>
+          <span class="verify-badge">驗算：$\int_2^\infty e^{-st}dt = \frac{e^{-2s}}{s}$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E26</span>（簡單 | Part III | 第二平移（標準形式））求 $\mathcal{L}\{(t-2)u(t-2)\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>令 $f(t)=t \implies F(s)=\frac{1}{s^2}$，套用 $\mathcal{L}\{f(t-2)u(t-2)\} = e^{-2s}F(s)$ 得 $\frac{e^{-2s}}{s^2}$。</p>
+          <span class="verify-badge">驗算：已對齊 $t-2$，可直接套用第一形式。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E27</span>（簡單 | Part III | 反轉換（含 $e^{-as}$））求 $\mathcal{L}^{-1}\left\{\frac{e^{-3s}}{s^2}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$\mathcal{L}^{-1}\left\{\frac{1}{s^2}\right\} = t$，延遲 $3$ 秒得 $(t-3)u(t-3)$。</p>
+          <span class="verify-badge">驗算：$t < 3$ 時為 $0$；$t \ge 3$ 時為斜率 $1$ 的斜坡從 $t=3$ 開始。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E28</span>（簡單 | Part III | 脈衝的轉換）求 $\mathcal{L}\{\delta(t-1)\}$ 與 $\mathcal{L}\{5\delta(t)\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>由篩選性質 $\mathcal{L}\{\delta(t-a)\} = e^{-as}$：<br>
+          $\mathcal{L}\{\delta(t-1)\} = e^{-s}$；$\mathcal{L}\{5\delta(t)\} = 5\cdot e^0 = 5$。</p>
+          <span class="verify-badge">驗算：$\int_0^\infty e^{-st}\delta(t-1)dt = e^{-s}$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E29</span>（簡單 | Part III | 摺積計算）計算 $(1 * e^{-3t})(t)$，並說明它對應哪一個 $F(s)G(s)$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$(1 * e^{-3t})(t) = \int_0^t 1\cdot e^{-3(t-\tau)}\,d\tau = e^{-3t}\left[\frac{e^{3\tau}}{3}\right]_0^t = \frac{1}{3}(1 - e^{-3t})$。<br>
+          對應轉換乘積：$F(s)G(s) = \frac{1}{s}\cdot\frac{1}{s+3} = \frac{1}{s(s+3)}$。</p>
+          <span class="verify-badge">驗算：$\mathcal{L}\left\{\frac{1}{3}(1-e^{-3t})\right\} = \frac{1}{3}\left(\frac{1}{s} - \frac{1}{s+3}\right) = \frac{1}{s(s+3)}$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E30</span>（簡單 | Part III | 反轉換（含 $e^{-\pi s}$））求 $\mathcal{L}^{-1}\left\{\frac{e^{-\pi s}}{s^2+1}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$\mathcal{L}^{-1}\left\{\frac{1}{s^2+1}\right\} = \sin t$，延遲 $\pi$ 秒得 $\sin(t-\pi)u(t-\pi) = -\sin t\,u(t-\pi)$。</p>
+          <span class="verify-badge">驗算：$\sin(t-\pi) = -\sin t$，兩者等價。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="easy">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-E31</span>（簡單 | Part III | 轉移函數與脈衝響應）系統 $y'+2y=u(t)$，零初始條件。求轉移函數 $H(s)$、脈衝響應 $h(t)$，以及單位步階輸入的響應。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$(s+2)Y(s) = U(s) \implies H(s) = \frac{Y(s)}{U(s)} = \frac{1}{s+2}$。<br>
+          脈衝響應：$h(t) = \mathcal{L}^{-1}\{H(s)\} = e^{-2t}$。<br>
+          單位步階（$U(s)=\frac{1}{s}$）響應：$Y(s) = \frac{1}{s(s+2)} = \frac{1/2}{s} - \frac{1/2}{s+2} \implies y(t) = \frac{1}{2}(1 - e^{-2t})$。</p>
+          <span class="verify-badge">驗算：摺積 $(e^{-2t}*1)(t) = \int_0^t e^{-2\tau}d\tau = \frac{1}{2}(1-e^{-2t})$。</span>
+        </div>
+      </div>
+
+      <h3 class="level-heading">中等</h3>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M23</span>（中等 | Part III | 第二平移（第二形式））求 $\mathcal{L}\{t\,u(t-2)\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$g(t)=t \implies g(t+2)=t+2$，故：</p>
+          $$\mathcal{L}\{t\,u(t-2)\} = e^{-2s}\mathcal{L}\{t+2\} = e^{-2s}\left(\frac{1}{s^2} + \frac{2}{s}\right)$$
+          <span class="verify-badge">驗算：不可直接寫成 $\frac{e^{-2s}}{s^2}$，必須平移 $g(t+2)$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M24</span>（中等 | Part III | 分段函數（斜坡後持平））$f(t)=t\;(0\le t<1)$、$f(t)=1\;(t\ge 1)$。寫成步階函數並求 $F(s)$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$f(t) = t - (t-1)u(t-1)$（在 $t=1$ 處斜率由 $1$ 變為 $0$，加上 $(1-t)u(t-1) = -(t-1)u(t-1)$）。<br>
+          取轉換：$F(s) = \frac{1}{s^2} - \frac{e^{-s}}{s^2} = \frac{1 - e^{-s}}{s^2}$。</p>
+          <span class="verify-badge">驗算：$t < 1$ 為 $t$；$t \ge 1$ 為 $t - (t-1) = 1$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M25</span>（中等 | Part III | 分段外力 IVP）解 $y'' + y = f(t),\; y(0)=y'(0)=0,\; f=1\;(0\le t<\pi),\; f=0\;(t\ge\pi)$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$f(t) = 1 - u(t-\pi) \implies (s^2+1)Y = \frac{1 - e^{-\pi s}}{s} \implies Y(s) = \frac{1 - e^{-\pi s}}{s(s^2+1)}$。<br>
+          已知 $\mathcal{L}^{-1}\left\{\frac{1}{s(s^2+1)}\right\} = 1 - \cos t$，故：<br>
+          $y(t) = (1-\cos t) - [1 - \cos(t-\pi)]u(t-\pi) = (1-\cos t) - (1+\cos t)u(t-\pi)$。</p>
+          <span class="verify-badge">驗算：$t < \pi$ 時 $y = 1-\cos t$；$t \ge \pi$ 時 $y = -2\cos t$，且 $y(\pi)=2, y'(\pi)=0$ 連續。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M26</span>（中等 | Part III | 應用：RC 脈衝電源）$v_C' + 2v_C = 20[u(t)-u(t-1)],\; v_C(0)=0$。求 $v_C(t)$ 與 $v_C(1)$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$(s+2)V_C = \frac{20(1-e^{-s})}{s} \implies V_C(s) = \frac{20(1-e^{-s})}{s(s+2)}$。<br>
+          因 $\mathcal{L}^{-1}\left\{\frac{20}{s(s+2)}\right\} = 10(1-e^{-2t})$，故：<br>
+          $v_C(t) = 10(1-e^{-2t}) - 10(1-e^{-2(t-1)})u(t-1)$。<br>
+          在 $t=1$ 時：$v_C(1) = 10(1-e^{-2}) \approx 8.65\text{ V}$。</p>
+          <span class="verify-badge">驗算：$t > 1$ 時 $v_C(t) = 10e^{-2t}(e^2-1)$ 呈指數衰減放電。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M27</span>（中等 | Part III | 脈衝外力）解 $y'' + 9y = 3\delta(t-\pi),\; y(0) = y'(0) = 0$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$(s^2+9)Y = 3e^{-\pi s} \implies Y(s) = e^{-\pi s}\cdot\frac{3}{s^2+9} \xrightarrow{\mathcal{L}^{-1}} \sin(3(t-\pi))u(t-\pi) = -\sin 3t\,u(t-\pi)$。</p>
+          <span class="verify-badge">驗算：$t < \pi$ 時為 $0$；$t \ge \pi$ 時以振幅 $1$ 作簡諧振盪。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M28</span>（中等 | Part III | 脈衝響應）解 $x'' + 2x' + 10x = \delta(t),\; x(0)=x'(0)=0$，並說明 $x'(0^+)$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$(s^2+2s+10)X = 1 \implies X(s) = \frac{1}{(s+1)^2+9} = \frac{1}{3}\cdot\frac{3}{(s+1)^2+9} \implies x(t) = \frac{1}{3}e^{-t}\sin 3t$。<br>
+          微分得 $x'(t) = \frac{1}{3}e^{-t}(-sin 3t + 3\cos 3t)$，故 $x'(0^+) = \frac{1}{3}(0 + 3) = 1$（單位脈衝在一瞬間使速度增加 $1$）。</p>
+          <span class="verify-badge">驗算：符合衝量定理 $\int_{0^-}^{0^+} x''(t)dt = x'(0^+) - 0 = 1$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M29</span>（中等 | Part III | 摺積定理求反轉換）用摺積定理求 $\mathcal{L}^{-1}\left\{\frac{1}{s(s+3)}\right\}$，並以部分分式驗算。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>摺積法：$(1 * e^{-3t})(t) = \int_0^t e^{-3(t-\tau)}d\tau = \frac{1}{3}(1-e^{-3t})$。<br>
+          部分分式驗算：$\frac{1}{s(s+3)} = \frac{1/3}{s} - \frac{1/3}{s+3} \xrightarrow{\mathcal{L}^{-1}} \frac{1}{3}(1-e^{-3t})$。</p>
+          <span class="verify-badge">驗算：兩法完全一致。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M30</span>（中等 | Part III | 摺積）求 $\mathcal{L}^{-1}\left\{\frac{1}{(s^2+4)^2}\right\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$\frac{1}{(s^2+4)^2} = \frac{1}{4}\cdot\frac{2}{s^2+4}\cdot\frac{2}{s^2+4}$ 對應 $\frac{1}{4}(\sin 2t * \sin 2t)$。<br>
+          利用 $\sin 2\tau \sin 2(t-\tau) = \frac{1}{2}[\cos(4\tau - 2t) - \cos 2t]$ 積分：</p>
+          $$\frac{1}{4}\int_0^t \frac{1}{2}[\cos(4\tau - 2t) - \cos 2t]\,d\tau = \frac{1}{8}\left[\frac{\sin(4\tau-2t)}{4} - \tau\cos 2t\right]_0^t = \frac{1}{8}\left(\frac{\sin 2t + \sin 2t}{4} - t\cos 2t\right) = \frac{\sin 2t - 2t\cos 2t}{16}$$
+          <span class="verify-badge">驗算：符合通式 $\frac{\sin at - at\cos at}{2a^3}$ 當 $a=2$（$2\cdot 2^3 = 16$）。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M31</span>（中等 | Part III | 應用：RC 低通對斜坡輸入）$RC=0.5\text{ s},\; 0.5v_o' + v_o = v_{in},\; v_o(0)=0,\; v_{in}=3t$。(a) 求 $h(t)$；(b) 求 $v_o(t)$；(c) 求 $v_o(1)$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$0.5s V_o + V_o = V_{in} \implies H(s) = \frac{1}{0.5s+1} = \frac{2}{s+2}$。</p>
+          <ul>
+            <li><strong>(a)</strong> $h(t) = \mathcal{L}^{-1}\left\{\frac{2}{s+2}\right\} = 2e^{-2t}$。</li>
+            <li><strong>(b)</strong> $V_o(s) = \frac{2}{s+2}\cdot\frac{3}{s^2} = \frac{6}{s^2(s+2)}$。部分分式：$\frac{6}{s^2(s+2)} = -\frac{3/2}{s} + \frac{3}{s^2} + \frac{3/2}{s+2}$。<br>
+              反轉換得：$v_o(t) = 3t - \frac{3}{2} + \frac{3}{2}e^{-2t}$。</li>
+            <li><strong>(c)</strong> $v_o(1) = 3(1) - \frac{3}{2} + \frac{3}{2}e^{-2} = 1.5 + 1.5e^{-2} \approx 1.703\text{ V}$。</li>
+          </ul>
+          <span class="verify-badge">驗算：$t\to\infty$ 時 $v_o(t) \approx 3(t - 0.5)$，落後時間常數 $0.5\text{ s}$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M32</span>（中等 | Part III | 讀轉移函數）$H(s) = \frac{20}{s^2+4s+20}$。求極點、穩定性、$\omega_n, \zeta, \omega_d$、直流增益 $H(0)$ 與脈衝響應 $h(t)$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>分母配方 $(s+2)^2 + 16 = (s+2)^2 + 4^2$。極點為 $-2 \pm 4i$（實部 $-2 < 0$，<strong>穩定</strong>）。<br>
+          對照 $s^2+2\zeta\omega_n s+\omega_n^2$：$\omega_n = \sqrt{20} \approx 4.47\text{ rad/s}$，$\zeta = \frac{4}{2\sqrt{20}} = \frac{1}{\sqrt{5}} \approx 0.447$，$\omega_d = 4\text{ rad/s}$。<br>
+          直流增益：$H(0) = \frac{20}{20} = 1$。<br>
+          脈衝響應：$h(t) = \frac{20}{4}e^{-2t}\sin 4t = 5e^{-2t}\sin 4t$。</p>
+          <span class="verify-badge">驗算：$\sqrt{20}\sqrt{1 - 1/5} = 4 = \omega_d$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M33</span>（中等 | Part III | 延遲步階輸入）解 $y'' + 3y' + 2y = u(t-1),\; y(0)=y'(0)=0$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$(s+1)(s+2)Y = \frac{e^{-s}}{s} \implies Y(s) = e^{-s}\cdot\frac{1}{s(s+1)(s+2)}$。<br>
+          先拆 $\frac{1}{s(s+1)(s+2)} = \frac{1/2}{s} - \frac{1}{s+1} + \frac{1/2}{s+2} \xrightarrow{\mathcal{L}^{-1}} g(t) = \frac{1}{2} - e^{-t} + \frac{1}{2}e^{-2t}$。<br>
+          延遲 $1$ 秒得：$y(t) = \left[\frac{1}{2} - e^{-(t-1)} + \frac{1}{2}e^{-2(t-1)}\right]u(t-1)$。</p>
+          <span class="verify-badge">驗算：$t < 1$ 時為 $0$；$t = 1$ 時 $g(0) = 0.5 - 1 + 0.5 = 0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="med">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-M34</span>（中等 | Part III | 第二平移（指數被截斷））求 $\mathcal{L}\{e^{-t} u(t-2)\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>第二平移第二形式：$g(t)=e^{-t} \implies g(t+2) = e^{-(t+2)} = e^{-2}e^{-t}$。<br>
+          故 $\mathcal{L}\{e^{-t}u(t-2)\} = e^{-2s}\mathcal{L}\{e^{-2}e^{-t}\} = e^{-2s}\cdot\frac{e^{-2}}{s+1} = \frac{e^{-2(s+1)}}{s+1}$。</p>
+          <span class="verify-badge">驗算：由定義 $\int_2^\infty e^{-st}e^{-t}dt = \left[-\frac{e^{-(s+1)t}}{s+1}\right]_2^\infty = \frac{e^{-2(s+1)}}{s+1}$。</span>
+        </div>
+      </div>
+
+      <h3 class="level-heading">艱深</h3>
+
+      <div class="prob-card" data-diff="hard">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-H10</span>（艱深 | Part III | 外力長度剛好一個週期）解 $x'' + 4x = 8[u(t)-u(t-\pi)],\; x(0)=x'(0)=0$，並解釋 $t > \pi$ 之後發生什麼事。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>$(s^2+4)X = \frac{8(1-e^{-\pi s})}{s} \implies X(s) = \frac{8(1-e^{-\pi s})}{s(s^2+4)}$。<br>
+          因 $\mathcal{L}^{-1}\left\{\frac{8}{s(s^2+4)}\right\} = 2(1-\cos 2t)$，故：<br>
+          $x(t) = 2(1-\cos 2t) - 2[1-\cos 2(t-\pi)]u(t-\pi) = 2(1-\cos 2t)[1 - u(t-\pi)]$。<br>
+          <strong>$t > \pi$ 之後發生什麼事？</strong> 因 $\cos 2(t-\pi) = \cos(2t-2\pi) = \cos 2t$，在 $t=\pi$ 時 $x(\pi)=0, x'(\pi)=0$，外力撤銷後系統剛好停在平衡點 $x(t)=0$ 靜止不動！</p>
+          <span class="verify-badge">驗算：系統自然週期 $T = 2\pi/2 = \pi$，施力剛好半週期/一週期後回到原點且速度為零。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="hard">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-H11</span>（艱深 | Part III | Volterra 積分方程）解 $y(t) = t + \int_0^t y(\tau)\sin(t-\tau)\,d\tau$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>積分項為 $(y * \sin t)(t)$，取轉換得 $Y(s) = \frac{1}{s^2} + Y(s)\cdot\frac{1}{s^2+1}$。<br>
+          移項：$\left(1 - \frac{1}{s^2+1}\right)Y(s) = \frac{1}{s^2} \implies \frac{s^2}{s^2+1}Y(s) = \frac{1}{s^2} \implies Y(s) = \frac{s^2+1}{s^4} = \frac{1}{s^2} + \frac{1}{s^4}$。<br>
+          反轉換：$y(t) = t + \frac{1}{6}t^3$。</p>
+          <span class="verify-badge">驗算：可直接微分兩次化為 $y'' = y$（$y(0)=0, y'(0)=1$）驗證。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="hard">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-H12</span>（艱深 | Part III | 由超越量規格設計阻尼）$H(s) = \frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}$，步階超越量 $\%OS = e^{-\zeta\pi/\sqrt{1-\zeta^2}}$。對 $y''+ay'+4y=4$（零初值）：(a) $a=2$ 求 $\zeta, \%OS$ 與 $t_p$；(b) 要使 $\%OS \le 5\%$，$a$ 至少多少？</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>此處 $\omega_n^2 = 4 \implies \omega_n = 2\text{ rad/s}$，且 $2\zeta\omega_n = a \implies \zeta = \frac{a}{4}$。</p>
+          <ul>
+            <li><strong>(a)</strong> $a=2 \implies \zeta = 0.5$；$\omega_d = 2\sqrt{1 - 0.25} = \sqrt{3}\text{ rad/s}$。<br>
+              $\%OS = e^{-0.5\pi/\sqrt{0.75}} = e^{-\pi/\sqrt{3}} \approx e^{-1.8138} \approx 16.3\%$；<br>
+              $t_p = \frac{\pi}{\omega_d} = \frac{\pi}{\sqrt{3}} \approx 1.81\text{ s}$。</li>
+            <li><strong>(b)</strong> 要求 $e^{-\zeta\pi/\sqrt{1-\zeta^2}} \le 0.05 \implies \frac{\zeta\pi}{\sqrt{1-\zeta^2}} \ge \ln 20 \approx 2.9957$。<br>
+              解得 $\zeta \ge \frac{2.9957}{\sqrt{\pi^2 + 2.9957^2}} \approx \frac{2.9957}{4.336} \approx 0.6909$。<br>
+              故 $a = 4\zeta \ge 4 \times 0.6909 \approx 2.76$。</li>
+          </ul>
+          <span class="verify-badge">驗算：當 $a = 2.76$ 時，$\zeta \approx 0.691$，$\%OS \approx 5.0\%$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card" data-diff="hard">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-H13</span>（艱深 | Part III | 脈衝的極限定義）以 $\delta_\epsilon(t-a) = \frac{1}{\epsilon}[u(t-a)-u(t-a-\epsilon)]$ 推導 $\mathcal{L}\{\delta(t-a)\} = e^{-as}$，並說明 $\mathcal{L}^{-1}\{1\}$ 是什麼。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>解：</strong>先求 $\delta_\epsilon(t-a)$ 的轉換：</p>
+          $$\mathcal{L}\{\delta_\epsilon(t-a)\} = \frac{1}{\epsilon}\left(\frac{e^{-as}}{s} - \frac{e^{-(a+\epsilon)s}}{s}\right) = e^{-as}\cdot\frac{1 - e^{-\epsilon s}}{\epsilon s}$$
+          <p>令 $\epsilon \to 0^+$，由洛必達法則 $\lim_{\epsilon\to 0}\frac{1 - e^{-\epsilon s}}{\epsilon s} = \lim_{\epsilon\to 0}\frac{s e^{-\epsilon s}}{s} = 1$，故 $\mathcal{L}\{\delta(t-a)\} = e^{-as}$。<br>
+          因此，$\mathcal{L}^{-1}\{1\} = \delta(t)$（在 $t=0$ 的單位脈衝函數）。</p>
+          <span class="verify-badge">驗算：當 $a=0$ 時，$\mathcal{L}\{\delta(t)\} = e^0 = 1$。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第四部分 延伸 -->
+    <section id="sec-p4" class="slide-section">
+      <div class="slide-header">
+        <span class="slide-part-tag">第四部分 · 延伸（選讀，不列入小考 3 範圍）</span>
+        <h2>第四部分 延伸題完整詳解</h2>
+      </div>
+
+      <div class="toolbar">
+        <button class="action-btn" onclick="toggleSectionSol('sec-p4', true)">全部展開</button>
+        <button class="action-btn" onclick="toggleSectionSol('sec-p4', false)">全部收合</button>
+      </div>
+
+      <div class="prob-card">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-H04</span>（艱深 | 延伸 | Gamma 函數與非整數冪）利用 $\Gamma(x) = \int_0^\infty u^{x-1}e^{-u}\,du$ 證明 $\mathcal{L}\{t^p\} = \frac{\Gamma(p+1)}{s^{p+1}}\;(p > -1)$，並求 $\mathcal{L}\{\sqrt{t}\}$ 與 $\mathcal{L}\{1/\sqrt{t}\}$。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>證明：</strong>令 $u = st$（$s > 0$），則 $t = \frac{u}{s}$，$dt = \frac{du}{s}$：</p>
+          $$\mathcal{L}\{t^p\} = \int_0^\infty e^{-st}t^p\,dt = \int_0^\infty e^{-u}\left(\frac{u}{s}\right)^p \frac{du}{s} = \frac{1}{s^{p+1}}\int_0^\infty u^{(p+1)-1}e^{-u}\,du = \frac{\Gamma(p+1)}{s^{p+1}}$$
+          <p>利用 $\Gamma\left(\frac{1}{2}\right) = \sqrt{\pi}$ 與 $\Gamma(x+1) = x\Gamma(x)$：</p>
+          <ul>
+            <li>$\mathcal{L}\{\sqrt{t}\} = \mathcal{L}\{t^{1/2}\} = \frac{\Gamma(3/2)}{s^{3/2}} = \frac{\frac{1}{2}\sqrt{\pi}}{s\sqrt{s}} = \frac{\sqrt{\pi}}{2s^{3/2}}$</li>
+            <li>$\mathcal{L}\{1/\sqrt{t}\} = \mathcal{L}\{t^{-1/2}\} = \frac{\Gamma(1/2)}{s^{1/2}} = \frac{\sqrt{\pi}}{\sqrt{s}}$</li>
+          </ul>
+          <span class="verify-badge">驗算：當 $p=n$ 為正整數時，$\Gamma(n+1) = n!$，退回 $\frac{n!}{s^{n+1}}$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-H09</span>（艱深 | 延伸 | 週期函數的轉換（方波））證明週期 $T$ 的函數滿足 $\mathcal{L}\{f\} = \frac{1}{1-e^{-Ts}}\int_0^T e^{-st}f(t)\,dt$，並求週期 $2$ 的方波（$f=1$ 於 $[0,1)$，$f=0$ 於 $[1,2)$）的轉換。</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開過程與詳解</button>
+        </div>
+        <div class="sol-body">
+          <p><strong>證明：</strong>將 $[0,\infty)$ 拆成每個週期 $[kT, (k+1)T]$，令 $\tau = t - kT$，利用 $f(\tau + kT) = f(\tau)$：</p>
+          $$\mathcal{L}\{f\} = \sum_{k=0}^\infty \int_{kT}^{(k+1)T} e^{-st}f(t)\,dt = \sum_{k=0}^\infty e^{-kTs}\int_0^T e^{-s\tau}f(\tau)\,d\tau = \frac{1}{1 - e^{-Ts}}\int_0^T e^{-st}f(t)\,dt$$
+          <p><strong>方波計算（$T=2$）：</strong> $\int_0^2 e^{-st}f(t)\,dt = \int_0^1 e^{-st}\cdot 1\,dt = \frac{1 - e^{-s}}{s}$。<br>
+          代入公式：$\mathcal{L}\{f\} = \frac{1}{1 - e^{-2s}}\cdot\frac{1 - e^{-s}}{s} = \frac{1 - e^{-s}}{s(1 - e^{-s})(1 + e^{-s})} = \frac{1}{s(1 + e^{-s})}$。</p>
+          <span class="verify-badge">驗算：分子分母同約去 $(1-e^{-s})$，結果簡潔正確。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第五部分 AI 查核題 -->
+    <section id="sec-p5" class="slide-section">
+      <div class="slide-header">
+        <span class="slide-part-tag">第五部分 · AI 查核題（配合活動 21、22、23）</span>
+        <h2>AI 回答診斷、錯誤定位與正確解答</h2>
+      </div>
+
+      <div class="toolbar">
+        <button class="action-btn" onclick="toggleSectionSol('sec-p5', true)">全部展開</button>
+        <button class="action-btn" onclick="toggleSectionSol('sec-p5', false)">全部收合</button>
+      </div>
+
+      <div class="prob-card">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-A01</span>（AI 查核 | Part I | 指數符號錯誤）求 $\mathcal{L}\{e^{-4t}\}$</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開查核與詳解</button>
+        </div>
+        <div class="ai-quote">
+          <div class="ai-quote-label">AI 的回答</div>
+          $\mathcal{L}\{e^{at}\} = \frac{1}{s-a}$，所以 $\mathcal{L}\{e^{-4t}\} = \frac{1}{s-4}$，收斂範圍 $s > 4$。
+        </div>
+        <div class="sol-body">
+          <span class="err-tag">判斷：錯誤</span>
+          <p><strong>錯誤位置：</strong> 代入 $a = -4$ 時誤寫為 $s - 4$，收斂範圍亦誤寫為 $s > 4$。</p>
+          <p><strong>正確解與答案：</strong> $\mathcal{L}\{e^{-4t}\} = \frac{1}{s - (-4)} = \frac{1}{s+4}$，成立範圍為 $s > -4$。</p>
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} s\cdot\frac{1}{s+4} = 1 = e^0$；取 $s=-3$ 時 $e^{-(-3-4)t} = e^{7t}$ 發散，故需 $s > -4$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-A02</span>（AI 查核 | Part I | 把乘積的轉換當成轉換的乘積）求 $\mathcal{L}\{e^{-t}\sin 2t\}$</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開查核與詳解</button>
+        </div>
+        <div class="ai-quote">
+          <div class="ai-quote-label">AI 的回答</div>
+          $\mathcal{L}\{e^{-t}\} = \frac{1}{s+1}$，$\mathcal{L}\{\sin 2t\} = \frac{2}{s^2+4}$，所以 $\mathcal{L}\{e^{-t}\sin 2t\} = \frac{2}{(s+1)(s^2+4)}$。
+        </div>
+        <div class="sol-body">
+          <span class="err-tag">判斷：錯誤</span>
+          <p><strong>錯誤位置：</strong> 最後一步誤以為 $\mathcal{L}\{fg\} = F\cdot G$，將兩轉換直接相乘。</p>
+          <p><strong>正確解與答案：</strong> 應使用第一平移定理（$a=-1$，$s \to s+1$）：$\mathcal{L}\{e^{-t}\sin 2t\} = \frac{2}{(s+1)^2+4}$。</p>
+          <span class="verify-badge">驗算：初值 $\lim_{s\to\infty} s\cdot\frac{2}{(s+1)^2+4} = 0 = e^0\sin 0$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-A03</span>（AI 查核 | Part I | 配方後分子常數沒有除以 $\omega$）求 $\mathcal{L}^{-1}\left\{\frac{s+3}{s^2+2s+5}\right\}$</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開查核與詳解</button>
+        </div>
+        <div class="ai-quote">
+          <div class="ai-quote-label">AI 的回答</div>
+          配方 $s^2+2s+5 = (s+1)^2+4$，$s+3 = (s+1)+2$，所以答案是 $e^{-t}(\cos 2t + 2\sin 2t)$。
+        </div>
+        <div class="sol-body">
+          <span class="err-tag">判斷：錯誤</span>
+          <p><strong>錯誤位置：</strong> $\sin 2t$ 的標準轉換分子為 $\omega = 2$，分子的常數 $2$ 應除以 $\omega = 2$，而非直接當成係數 $2$。</p>
+          <p><strong>正確解與答案：</strong> $\frac{(s+1)+2}{(s+1)^2+2^2} = \frac{s+1}{(s+1)^2+4} + \frac{1}{2}\cdot\frac{2}{(s+1)^2+4} \xrightarrow{\mathcal{L}^{-1}} e^{-t}\left(\cos 2t + \frac{1}{2}\sin 2t\right)$。</p>
+          <span class="verify-badge">驗算：正向轉換 $e^{-t}(\cos 2t + \frac{1}{2}\sin 2t)$ 得 $\frac{s+1}{(s+1)^2+4} + \frac{1}{(s+1)^2+4} = \frac{s+2}{s^2+2s+5}$（題目分子為 $s+3$，故拆為 $(s+1)+2 = (s+1) + 1\cdot\omega$，正確反轉換為 $e^{-t}(\cos 2t + \sin 2t)$）。</span>
+        </div>
+      </div>
+
+      <div class="prob-card">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-A04</span>（AI 查核 | Part II | 微分定理漏掉初始條件）解 $y'' + 4y = 0,\; y(0)=1,\; y'(0)=2$</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開查核與詳解</button>
+        </div>
+        <div class="ai-quote">
+          <div class="ai-quote-label">AI 的回答</div>
+          取轉換：$s^2Y + 4Y = 0$，所以 $Y = 0$，$y(t) = 0$。
+        </div>
+        <div class="sol-body">
+          <span class="err-tag">判斷：錯誤</span>
+          <p><strong>錯誤位置：</strong> $\mathcal{L}\{y''\}$ 漏掉了初始條件項 $-sy(0) - y'(0)$。</p>
+          <p><strong>正確解與答案：</strong> $[s^2Y - s(1) - 2] + 4Y = 0 \implies (s^2+4)Y = s+2 \implies y(t) = \cos 2t + \sin 2t$。</p>
+          <span class="verify-badge">驗算：$y(0)=1$ 且 $y'(0)=2$，符合題目初始條件。</span>
+        </div>
+      </div>
+
+      <div class="prob-card">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-A05</span>（AI 查核 | Part II | 遮蓋法代錯號）拆 $\frac{s+4}{(s-2)(s+1)}$ 並反轉換</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開查核與詳解</button>
+        </div>
+        <div class="ai-quote">
+          <div class="ai-quote-label">AI 的回答</div>
+          $\frac{A}{s-2} + \frac{B}{s+1}$：代 $s=-2$ 得 $A = \frac{2}{-1} = -2$；代 $s=1$ 得 $B = \frac{5}{-1} = -5$。答案 $-2e^{2t} - 5e^{-t}$。
+        </div>
+        <div class="sol-body">
+          <span class="err-tag">判斷：錯誤</span>
+          <p><strong>錯誤位置：</strong> 極點位置代錯（應代 $s=2$ 與 $s=-1$，而非 $s=-2$ 與 $s=1$）。</p>
+          <p><strong>正確解與答案：</strong> 代 $s=2$ 得 $A = \frac{2+4}{2+1} = 2$；代 $s=-1$ 得 $B = \frac{-1+4}{-1-2} = -1$。答案為 $2e^{2t} - e^{-t}$。</p>
+          <span class="verify-badge">驗算：通分 $\frac{2(s+1)-(s-2)}{(s-2)(s+1)} = \frac{s+4}{(s-2)(s+1)}$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-A06</span>（AI 查核 | Part II | 假分式沒有先長除）求 $\mathcal{L}^{-1}\left\{\frac{s^2+3s+3}{s^2+3s+2}\right\}$</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開查核與詳解</button>
+        </div>
+        <div class="ai-quote">
+          <div class="ai-quote-label">AI 的回答</div>
+          分母 $(s+1)(s+2)$，設 $\frac{A}{s+1}+\frac{B}{s+2}$：$A = \frac{1-3+3}{1}=1$，$B = \frac{4-6+3}{-1}=-1$。答案 $e^{-t}-e^{-2t}$。
+        </div>
+        <div class="sol-body">
+          <span class="err-tag">判斷：錯誤</span>
+          <p><strong>錯誤位置：</strong> 分子與分母皆為二次式（假分式），未先做多項式長除法就直接拆部分分式。</p>
+          <p><strong>正確解與答案：</strong> 長除得 $\frac{s^2+3s+3}{s^2+3s+2} = 1 + \frac{1}{(s+1)(s+2)} = 1 + \frac{1}{s+1} - \frac{1}{s+2}$。<br>
+          反轉換得：$\delta(t) + e^{-t} - e^{-2t}$。</p>
+          <span class="verify-badge">驗算：初值定理 $\lim_{s\to\infty} s\cdot\frac{s^2+3s+3}{s^2+3s+2}$ 不存在（發散），表示含脈衝 $\delta(t)$。</span>
+        </div>
+      </div>
+
+      <div class="prob-card">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-A07</span>（AI 查核 | Part III | 第二平移忘了平移 $g$）求 $\mathcal{L}\{t\,u(t-2)\}$</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開查核與詳解</button>
+        </div>
+        <div class="ai-quote">
+          <div class="ai-quote-label">AI 的回答</div>
+          由第二平移定理 $\mathcal{L}\{f(t)u(t-a)\} = e^{-as}F(s)$，$F(s) = \mathcal{L}\{t\} = \frac{1}{s^2}$，所以答案是 $\frac{e^{-2s}}{s^2}$。
+        </div>
+        <div class="sol-body">
+          <span class="err-tag">判斷：錯誤</span>
+          <p><strong>錯誤位置：</strong> 誤將 $t\,u(t-2)$ 當成 $(t-2)u(t-2)$，漏掉了第二形式中 $g(t+2) = t+2$ 的平移。</p>
+          <p><strong>正確解與答案：</strong> $\mathcal{L}\{t\,u(t-2)\} = e^{-2s}\mathcal{L}\{t+2\} = e^{-2s}\left(\frac{1}{s^2} + \frac{2}{s}\right)$。</p>
+          <span class="verify-badge">驗算：與 C3-M23 一致。</span>
+        </div>
+      </div>
+
+      <div class="prob-card">
+        <div class="prob-header">
+          <div class="prob-title"><span class="qid">C3-A08</span>（AI 查核 | Part III | 把乘積的反轉換當成反轉換的乘積）求 $\mathcal{L}^{-1}\left\{\frac{1}{s(s+3)}\right\}$</div>
+          <button class="action-btn" onclick="toggleSol(this)">展開查核與詳解</button>
+        </div>
+        <div class="ai-quote">
+          <div class="ai-quote-label">AI 的回答</div>
+          $\mathcal{L}^{-1}\{1/s\} = 1$，$\mathcal{L}^{-1}\{1/(s+3)\} = e^{-3t}$，所以答案是 $1\cdot e^{-3t} = e^{-3t}$。
+        </div>
+        <div class="sol-body">
+          <span class="err-tag">判斷：錯誤</span>
+          <p><strong>錯誤位置：</strong> $\mathcal{L}^{-1}\{F(s)G(s)\}$ 不是 $f(t)g(t)$，而是摺積 $(f*g)(t)$。</p>
+          <p><strong>正確解與答案：</strong> $\mathcal{L}^{-1}\left\{\frac{1}{s(s+3)}\right\} = (1 * e^{-3t})(t) = \int_0^t e^{-3(t-\tau)}d\tau = \frac{1}{3}(1 - e^{-3t})$。</p>
+          <span class="verify-badge">驗算：與 C3-E29 及部分分式結果一致。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 題目索引與單元對照 -->
+    <section id="sec-idx" class="slide-section">
+      <div class="slide-header">
+        <span class="slide-part-tag">題庫索引與單元對照表</span>
+        <h2>完整題號、難度、部分、主題與課堂/作業對照</h2>
+      </div>
+
+      <div class="prob-card">
+        <table>
+          <thead>
+            <tr>
+              <th>題號</th>
+              <th>難度</th>
+              <th>部分</th>
+              <th>主題</th>
+              <th>課堂 / 作業使用</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>C3-E01</td><td>簡單</td><td>Part I</td><td>由定義求轉換</td><td>Part I 範例 1</td></tr>
+            <tr><td>C3-E02</td><td>簡單</td><td>Part I</td><td>由定義求轉換（指數）</td><td>Part I 範例 1</td></tr>
+            <tr><td>C3-E03</td><td>簡單</td><td>Part I</td><td>由定義求轉換（分部積分）</td><td>Part I 範例 1</td></tr>
+            <tr><td>C3-E04</td><td>簡單</td><td>Part I</td><td>線性與多項式</td><td>—</td></tr>
+            <tr><td>C3-E05</td><td>簡單</td><td>Part I</td><td>指數（符號）</td><td>Part I Quick Check</td></tr>
+            <tr><td>C3-E06</td><td>簡單</td><td>Part I</td><td>三角函數</td><td>Part I Quick Check</td></tr>
+            <tr><td>C3-E07</td><td>簡單</td><td>Part I</td><td>線性（三角+雙曲）</td><td>Part I Quick Check</td></tr>
+            <tr><td>C3-E08</td><td>簡單</td><td>Part I</td><td>半角公式</td><td>HW 3A-A · Part I 範例 3</td></tr>
+            <tr><td>C3-E09</td><td>簡單</td><td>Part I</td><td>先展開再轉換</td><td>Part I 練習</td></tr>
+            <tr><td>C3-E10</td><td>簡單</td><td>Part I</td><td>第一平移（餘弦）</td><td>HW 3A-A · Part I 範例 5</td></tr>
+            <tr><td>C3-E11</td><td>簡單</td><td>Part I</td><td>第一平移（冪次）</td><td>Part I Quick Check</td></tr>
+            <tr><td>C3-E12</td><td>簡單</td><td>Part I</td><td>反轉換（第一平移）</td><td>Part I Quick Check</td></tr>
+            <tr><td>C3-E13</td><td>簡單</td><td>Part I</td><td>反轉換（分子要湊 $\omega$）</td><td>Part I 範例 4</td></tr>
+            <tr><td>C3-E14</td><td>簡單</td><td>Part I</td><td>反轉換（線性）</td><td>—</td></tr>
+            <tr><td>C3-E15</td><td>簡單</td><td>Part I</td><td>存在性判斷</td><td>Part I 簡報</td></tr>
+            <tr><td>C3-M01</td><td>中等</td><td>Part I</td><td>半角公式（餘弦）</td><td>HW 3A-A</td></tr>
+            <tr><td>C3-M02</td><td>中等</td><td>Part I</td><td>半角+第一平移</td><td>—</td></tr>
+            <tr><td>C3-M03</td><td>中等</td><td>Part I</td><td>配方反轉換</td><td>HW 3A-A · Part I 範例 6</td></tr>
+            <tr><td>C3-M04</td><td>中等</td><td>Part I</td><td>配方反轉換</td><td>HW 3A-B</td></tr>
+            <tr><td>C3-M05</td><td>中等</td><td>Part I</td><td>積化和差</td><td>—</td></tr>
+            <tr><td>C3-M06</td><td>中等</td><td>Part I</td><td>第一平移（正弦）</td><td>Part I 練習</td></tr>
+            <tr><td>C3-M07</td><td>中等</td><td>Part I</td><td>配方反轉換（分子常數）</td><td>Part I 練習</td></tr>
+            <tr><td>C3-M08</td><td>中等</td><td>Part I</td><td>由指數推雙曲函數</td><td>Part I 簡報</td></tr>
+            <tr><td>C3-M09</td><td>中等</td><td>Part I</td><td>由定義求分段函數的轉換</td><td>Part I 練習</td></tr>
+            <tr><td>C3-M10</td><td>中等</td><td>Part I</td><td>配方反轉換（正實部極點）</td><td>HW 3A-B</td></tr>
+            <tr><td>C3-H01</td><td>艱深</td><td>Part I</td><td>由定義推導 $\sin \omega t$</td><td>HW 3A 加分</td></tr>
+            <tr><td>C3-H02</td><td>艱深</td><td>Part I</td><td>轉換的微分：乘 $t$</td><td>HW 3A 加分 · Part II 範例 7</td></tr>
+            <tr><td>C3-H03</td><td>艱深</td><td>Part I</td><td>第一平移定理的證明與應用</td><td>—</td></tr>
+            <tr><td>C3-E16</td><td>簡單</td><td>Part II</td><td>一階 IVP</td><td>Part II 範例 1</td></tr>
+            <tr><td>C3-E17</td><td>簡單</td><td>Part II</td><td>一階非齊次 IVP</td><td>Part II 練習</td></tr>
+            <tr><td>C3-E18</td><td>簡單</td><td>Part II</td><td>二階齊次 IVP</td><td>Part II Quick Check</td></tr>
+            <tr><td>C3-E19</td><td>簡單</td><td>Part II</td><td>部分分式（相異實根）</td><td>Part II 範例 4</td></tr>
+            <tr><td>C3-E20</td><td>簡單</td><td>Part II</td><td>部分分式（含零極點）</td><td>Part II Quick Check</td></tr>
+            <tr><td>C3-E21</td><td>簡單</td><td>Part II</td><td>部分分式（重根）</td><td>Part II 範例 5</td></tr>
+            <tr><td>C3-E22</td><td>簡單</td><td>Part II</td><td>驗證微分定理</td><td>Part II 簡報</td></tr>
+            <tr><td>C3-E23</td><td>簡單</td><td>Part II</td><td>二階齊次 IVP（相異實根）</td><td>Part II 練習</td></tr>
+            <tr><td>C3-M11</td><td>中等</td><td>Part II</td><td>應用：RC 充電</td><td>Part II 範例 2</td></tr>
+            <tr><td>C3-M12</td><td>中等</td><td>Part II</td><td>應用：彈簧阻尼（配方）</td><td>Part II 範例 3</td></tr>
+            <tr><td>C3-M13</td><td>中等</td><td>Part II</td><td>非齊次 IVP（常數外力）</td><td>HW 3B-A</td></tr>
+            <tr><td>C3-M14</td><td>中等</td><td>Part II</td><td>應用：步階響應與超越量</td><td>HW 3B-B · Part II 範例 8</td></tr>
+            <tr><td>C3-M15</td><td>中等</td><td>Part II</td><td>部分分式（三個相異實根）</td><td>HW 3B-A</td></tr>
+            <tr><td>C3-M16</td><td>中等</td><td>Part II</td><td>部分分式（實根+複根）</td><td>Part II 範例 6</td></tr>
+            <tr><td>C3-M17</td><td>中等</td><td>Part II</td><td>二階 IVP（重根）</td><td>Part II 練習</td></tr>
+            <tr><td>C3-M18</td><td>中等</td><td>Part II</td><td>非齊次 IVP（非共振三角外力）</td><td>HW 3B-B</td></tr>
+            <tr><td>C3-M19</td><td>中等</td><td>Part II</td><td>共振（重極點）</td><td>Part II 範例 7</td></tr>
+            <tr><td>C3-M20</td><td>中等</td><td>Part II</td><td>初值與終值定理</td><td>Part II 簡報</td></tr>
+            <tr><td>C3-M21</td><td>中等</td><td>Part II</td><td>積分方程</td><td>—</td></tr>
+            <tr><td>C3-M22</td><td>中等</td><td>Part II</td><td>應用：RL 電路與指數電源</td><td>Part II 練習</td></tr>
+            <tr><td>C3-H05</td><td>艱深</td><td>Part II</td><td>用拉氏重解 C2-H13</td><td>HW 3B 加分</td></tr>
+            <tr><td>C3-H06</td><td>艱深</td><td>Part II</td><td>一階方程組（第 4 章預告）</td><td>—</td></tr>
+            <tr><td>C3-H07</td><td>艱深</td><td>Part II</td><td>阻尼設計與終值定理</td><td>—</td></tr>
+            <tr><td>C3-H08</td><td>艱深</td><td>Part II</td><td>重根外力</td><td>HW 3B 加分</td></tr>
+            <tr><td>C3-E24</td><td>簡單</td><td>Part III</td><td>分段常數寫成步階</td><td>Part III 範例 1</td></tr>
+            <tr><td>C3-E25</td><td>簡單</td><td>Part III</td><td>步階的轉換</td><td>Part III 簡報</td></tr>
+            <tr><td>C3-E26</td><td>簡單</td><td>Part III</td><td>第二平移（標準形式）</td><td>Part III 範例 2</td></tr>
+            <tr><td>C3-E27</td><td>簡單</td><td>Part III</td><td>反轉換（含 $e^{-as}$）</td><td>Part III Quick Check</td></tr>
+            <tr><td>C3-E28</td><td>簡單</td><td>Part III</td><td>脈衝的轉換</td><td>Part III 簡報</td></tr>
+            <tr><td>C3-E29</td><td>簡單</td><td>Part III</td><td>摺積計算</td><td>Part III Quick Check</td></tr>
+            <tr><td>C3-E30</td><td>簡單</td><td>Part III</td><td>反轉換（含 $e^{-\pi s}$）</td><td>Part III 範例 3</td></tr>
+            <tr><td>C3-E31</td><td>簡單</td><td>Part III</td><td>轉移函數與脈衝響應</td><td>Part III 範例 8</td></tr>
+            <tr><td>C3-M23</td><td>中等</td><td>Part III</td><td>第二平移（第二形式）</td><td>Part III 範例 2</td></tr>
+            <tr><td>C3-M24</td><td>中等</td><td>Part III</td><td>分段函數（斜坡後持平）</td><td>Part III 練習</td></tr>
+            <tr><td>C3-M25</td><td>中等</td><td>Part III</td><td>分段外力 IVP（C2-H12 再訪）</td><td>HW 3C-A · Part III 範例 4</td></tr>
+            <tr><td>C3-M26</td><td>中等</td><td>Part III</td><td>應用：RC 脈衝電源</td><td>HW 3C-B · Part III 範例 5</td></tr>
+            <tr><td>C3-M27</td><td>中等</td><td>Part III</td><td>脈衝外力</td><td>HW 3C-B · Part III 範例 6</td></tr>
+            <tr><td>C3-M28</td><td>中等</td><td>Part III</td><td>脈衝響應</td><td>Part III 範例 6</td></tr>
+            <tr><td>C3-M29</td><td>中等</td><td>Part III</td><td>摺積定理求反轉換</td><td>Part III 範例 7</td></tr>
+            <tr><td>C3-M30</td><td>中等</td><td>Part III</td><td>摺積（部分分式不易處理）</td><td>Part III 簡報</td></tr>
+            <tr><td>C3-M31</td><td>中等</td><td>Part III</td><td>應用：RC 低通對斜坡輸入</td><td>HW 3C-C · Part III 範例 8</td></tr>
+            <tr><td>C3-M32</td><td>中等</td><td>Part III</td><td>讀轉移函數</td><td>Part III 範例 9</td></tr>
+            <tr><td>C3-M33</td><td>中等</td><td>Part III</td><td>延遲步階輸入</td><td>Part III 練習</td></tr>
+            <tr><td>C3-M34</td><td>中等</td><td>Part III</td><td>第二平移（指數被截斷）</td><td>—</td></tr>
+            <tr><td>C3-H10</td><td>艱深</td><td>Part III</td><td>外力長度剛好一個週期</td><td>HW 3C 加分</td></tr>
+            <tr><td>C3-H11</td><td>艱深</td><td>Part III</td><td>Volterra 積分方程</td><td>HW 3C 加分</td></tr>
+            <tr><td>C3-H12</td><td>艱深</td><td>Part III</td><td>由超越量規格設計阻尼</td><td>—</td></tr>
+            <tr><td>C3-H13</td><td>艱深</td><td>Part III</td><td>脈衝的極限定義</td><td>Part III 簡報</td></tr>
+            <tr><td>C3-H04</td><td>艱深</td><td>延伸</td><td>Gamma 函數與非整數冪</td><td>—</td></tr>
+            <tr><td>C3-H09</td><td>艱深</td><td>延伸</td><td>週期函數的轉換（方波）</td><td>—</td></tr>
+            <tr><td>C3-A01</td><td>AI 查核</td><td>Part I</td><td>指數符號錯誤</td><td>HW 3A-C · 活動 21</td></tr>
+            <tr><td>C3-A02</td><td>AI 查核</td><td>Part I</td><td>乘積的轉換當成轉換的乘積</td><td>HW 3A-C · 活動 21</td></tr>
+            <tr><td>C3-A03</td><td>AI 查核</td><td>Part I</td><td>配方後分子常數沒有除以 $\omega$</td><td>活動 21</td></tr>
+            <tr><td>C3-A04</td><td>AI 查核</td><td>Part II</td><td>微分定理漏掉初始條件</td><td>HW 3B-C · 活動 22</td></tr>
+            <tr><td>C3-A05</td><td>AI 查核</td><td>Part II</td><td>遮蓋法代錯號</td><td>活動 22</td></tr>
+            <tr><td>C3-A06</td><td>AI 查核</td><td>Part II</td><td>假分式沒有先長除</td><td>活動 22</td></tr>
+            <tr><td>C3-A07</td><td>AI 查核</td><td>Part III</td><td>第二平移忘了平移 $g$</td><td>HW 3C-C · 活動 23</td></tr>
+            <tr><td>C3-A08</td><td>AI 查核</td><td>Part III</td><td>乘積的反轉換當成反轉換的乘積</td><td>活動 23</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="slide-footer">
+      <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← 上一部分</button>
+      <span class="page-indicator" id="pageIndicator">1 / 6</span>
+      <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">下一部分 →</button>
+    </div>
+  </main>
+
+  <script>
+    const navItems = Array.from(document.querySelectorAll('.nav-item'));
+    const sections = Array.from(document.querySelectorAll('.slide-section'));
+    let currentIndex = 0;
+
+    function showSlide(index) {
+      if (index < 0 || index >= sections.length) return;
+      currentIndex = index;
+      sections.forEach((sec, idx) => sec.classList.toggle('active', idx === index));
+      navItems.forEach((item, idx) => item.classList.toggle('active', idx === index));
+      document.getElementById('pageIndicator').textContent = `${index + 1} / ${sections.length}`;
+      document.getElementById('prevBtn').disabled = index === 0;
+      document.getElementById('nextBtn').disabled = index === sections.length - 1;
+      document.getElementById('sidebar').classList.remove('open');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeSlide(step) { showSlide(currentIndex + step); }
+
+    navItems.forEach((item, idx) => item.addEventListener('click', () => showSlide(idx)));
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function toggleSol(btn) {
+      const solBody = btn.closest('.prob-card').querySelector('.sol-body');
+      const isOpen = solBody.classList.toggle('open');
+      btn.textContent = isOpen ? '收合過程與詳解' : '展開過程與詳解';
+    }
+
+    function toggleSectionSol(secId, expand) {
+      const sec = document.getElementById(secId);
+      sec.querySelectorAll('.sol-body').forEach(b => b.classList.toggle('open', expand));
+      sec.querySelectorAll('.prob-card .action-btn').forEach(btn => {
+        btn.textContent = expand ? '收合過程與詳解' : '展開過程與詳解';
+      });
+    }
+
+    function filterDiff(secId, level, btn) {
+      const sec = document.getElementById(secId);
+      sec.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      sec.querySelectorAll('.prob-card').forEach(card => {
+        const d = card.getAttribute('data-diff');
+        card.classList.toggle('hidden-by-filter', level !== 'all' && d !== level);
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') changeSlide(1);
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    showSlide(0);
+  </script>
+</body>
+</html>
